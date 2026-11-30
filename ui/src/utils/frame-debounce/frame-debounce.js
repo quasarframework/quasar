@@ -13,12 +13,14 @@ export default function frameDebounce(fn) {
     if (frame !== null) return
 
     frame = window.requestAnimationFrame(() => {
-      fn.apply(context, callArgs)
+      const pendingArgs = callArgs
+      const pendingContext = context
 
-      // Clean up state so the next call triggers a new frame
       frame = null
       callArgs = null
       context = null
+
+      fn.apply(pendingContext, pendingArgs)
     })
   }
 

@@ -73,6 +73,20 @@ describe('[frameDebounce API]', () => {
         expect(callback).toHaveBeenCalledWith(1, 2, '3')
       })
 
+      test('keeps a call made from within the callback for the next frame', () => {
+        const callback = vi.fn(value => {
+          if (value === 1) fn(2)
+        })
+        const fn = frameDebounce(callback)
+
+        fn(1)
+        vi.advanceTimersByTime(100)
+
+        expect(callback).toHaveBeenCalledTimes(2)
+        expect(callback).toHaveBeenNthCalledWith(1, 1)
+        expect(callback).toHaveBeenNthCalledWith(2, 2)
+      })
+
       test('repeated rapid calls', () => {
         const callback = vi.fn()
         const fn = frameDebounce(callback)
