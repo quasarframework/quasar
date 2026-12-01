@@ -213,6 +213,17 @@ describe('[date API]', () => {
         ).toStrictEqual(new Date(2024, 1, 29))
       })
 
+      test('parses an escaped closing bracket inside a bracketed literal', () => {
+        const mask = String.raw`[Q\]] YYYY-MM-DD`
+
+        expect(date.formatDate(new Date(2024, 1, 29), mask)).toBe(
+          'Q] 2024-02-29'
+        )
+        expect(date.extractDate('Q] 2024-02-29', mask)).toStrictEqual(
+          new Date(2024, 1, 29)
+        )
+      })
+
       test('parses a literal Z timezone as UTC', () => {
         expect(
           date.extractDate('2024-02-29 13:05 Z', 'YYYY-MM-DD HH:mm Z').getTime()
