@@ -525,6 +525,34 @@ describe('[QTabs API]', () => {
       expect(verticalStyle.overflowX).toBe('hidden')
     })
 
+    // a QDialog opening with its default "scale" transition shrinks the tabs'
+    // client rects (down to nothing on its first frame) but not the layout
+    // size of the container they are compared with (#18611)
+    test.each(['scale(0.25)', 'scale(0)'])(
+      'turns scrollable when mounted under a %s ancestor',
+      async transform => {
+        const scaledParent = document.createElement('div')
+        scaledParent.style.transform = transform
+        document.body.append(scaledParent)
+
+        const wrapper = mount(QTabs, {
+          props: { modelValue: 'one' },
+          attrs: { style: 'width: 200px' },
+          slots: {
+            default: () => threeTabList.map(tabProps => h(QTab, tabProps))
+          },
+          attachTo: scaledParent
+        })
+
+        await waitForContainerMeasurement()
+
+        expect(wrapper.classes()).toContain('q-tabs--scrollable')
+
+        wrapper.unmount()
+        scaledParent.remove()
+      }
+    )
+
     test('stays justified when the tabs exactly fill the container', async () => {
       // 440px split among three tabs gives fractional widths whose rounded
       // sum exceeds the container by a pixel (#18532)
