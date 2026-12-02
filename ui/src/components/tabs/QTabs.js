@@ -249,7 +249,8 @@ export default /*#__PURE__*/ createComponent({
       // default "scale" transition) measures its tabs too small and never
       // turns scrollable, as nothing measures again once the transition ends
       // (#18611). When the ancestor is scaled down to nothing there is no
-      // ratio to use, so the whole-pixel layout sizes are summed instead.
+      // ratio to use, so the computed (layout, subpixel) sizes are summed
+      // instead.
       const content = contentRef.value,
         layoutProp = props.vertical === true ? 'offsetHeight' : 'offsetWidth',
         contentRectSize = content.getBoundingClientRect()[sizeProp.value],
@@ -262,7 +263,7 @@ export default /*#__PURE__*/ createComponent({
             acc +
             (rectToLayout > 0
               ? el.getBoundingClientRect()[sizeProp.value] * rectToLayout
-              : el[layoutProp] || 0),
+              : Number.parseFloat(getComputedStyle(el)[sizeProp.value]) || 0),
           0
         ),
         scroll = size > 0 && scrollSize - size > 1 // no tab -> size is 0 in Chrome

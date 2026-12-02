@@ -553,6 +553,39 @@ describe('[QTabs API]', () => {
       }
     )
 
+    test.each(['scale(0.25)', 'scale(0)'])(
+      'stays justified under a %s ancestor when the tabs exactly fill the container',
+      async transform => {
+        // 443px split among five tabs gives fractional widths whose rounded
+        // sum exceeds the container by two pixels (#18532)
+        const scaledParent = document.createElement('div')
+        scaledParent.style.transform = transform
+        document.body.append(scaledParent)
+
+        const wrapper = mount(QTabs, {
+          props: { modelValue: 'one' },
+          attrs: { style: 'width: 443px' },
+          slots: {
+            default: () =>
+              ['one', 'two', 'three', 'four', 'five'].map(name =>
+                h(QTab, { name, label: 'Tab' })
+              )
+          },
+          attachTo: scaledParent
+        })
+
+        await waitForContainerMeasurement()
+
+        expect(wrapper.classes()).toContain('q-tabs--not-scrollable')
+        expect(getContent(wrapper).classes()).toContain(
+          'q-tabs__content--align-justify'
+        )
+
+        wrapper.unmount()
+        scaledParent.remove()
+      }
+    )
+
     test('stays justified when the tabs exactly fill the container', async () => {
       // 440px split among three tabs gives fractional widths whose rounded
       // sum exceeds the container by a pixel (#18532)
