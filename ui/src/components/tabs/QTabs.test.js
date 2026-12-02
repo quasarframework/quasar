@@ -586,6 +586,37 @@ describe('[QTabs API]', () => {
       }
     )
 
+    test('leaves a hidden tab out of the measure under a scale(0) ancestor', async () => {
+      // a child without a layout box still has a computed width, which must
+      // not count towards the content size
+      const scaledParent = document.createElement('div')
+      scaledParent.style.transform = 'scale(0)'
+      document.body.append(scaledParent)
+
+      const wrapper = mount(QTabs, {
+        props: { modelValue: 'one' },
+        attrs: { style: 'width: 200px' },
+        slots: {
+          default: () => [
+            h(QTab, { name: 'one', label: 'One' }),
+            h(QTab, {
+              name: 'hidden',
+              label: 'Hidden',
+              style: 'display: none; width: 300px'
+            })
+          ]
+        },
+        attachTo: scaledParent
+      })
+
+      await waitForContainerMeasurement()
+
+      expect(wrapper.classes()).toContain('q-tabs--not-scrollable')
+
+      wrapper.unmount()
+      scaledParent.remove()
+    })
+
     test('stays justified when the tabs exactly fill the container', async () => {
       // 440px split among three tabs gives fractional widths whose rounded
       // sum exceeds the container by a pixel (#18532)
