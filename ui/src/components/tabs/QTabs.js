@@ -241,10 +241,31 @@ export default /*#__PURE__*/ createComponent({
       // which flipped scrollable on and dropped the justify stretch at every
       // third pixel of width (#18532). Overflow under a pixel is not visible,
       // so it is never treated as scrollable.
-      const size = domSize[sizeProp.value],
+      //
+      // Client rects include the ancestors' CSS transforms while the
+      // container size is a layout size, so the sum is converted back to
+      // layout pixels with the content's own rect-to-layout ratio. Otherwise
+      // a QTabs mounted inside a scaling ancestor (a QDialog opening with its
+      // default "scale" transition) measures its tabs too small and never
+      // turns scrollable, as nothing measures again once the transition ends
+      // (#18611). When the ancestor is scaled down to nothing there is no
+      // ratio to use, so the computed (layout, subpixel) sizes are summed
+      // instead, skipping children that have no layout box.
+      const content = contentRef.value,
+        layoutProp = props.vertical === true ? 'offsetHeight' : 'offsetWidth',
+        contentRectSize = content.getBoundingClientRect()[sizeProp.value],
+        rectToLayout =
+          contentRectSize > 0 ? content[layoutProp] / contentRectSize : 0,
+        size = domSize[sizeProp.value],
         scrollSize = Array.prototype.reduce.call(
-          contentRef.value.children,
-          (acc, el) => acc + el.getBoundingClientRect()[sizeProp.value],
+          content.children,
+          (acc, el) =>
+            acc +
+            (rectToLayout > 0
+              ? el.getBoundingClientRect()[sizeProp.value] * rectToLayout
+              : el.getClientRects().length === 0 // no layout box (display: none)
+                ? 0
+                : Number.parseFloat(getComputedStyle(el)[sizeProp.value]) || 0),
           0
         ),
         scroll = size > 0 && scrollSize - size > 1 // no tab -> size is 0 in Chrome
