@@ -35,9 +35,11 @@ Assuming that you've installed Capacitor mode already, this is how your dependen
 {
   "dependencies": {
     "@capacitor/app": "^8.0.0",
-    "@capacitor/cli": "^8.0.0",
     "@capacitor/core": "^8.0.0",
     "@capacitor/splash-screen": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
   }
 }
 ```
@@ -62,9 +64,11 @@ Assuming that you've installed Capacitor mode already, this is how your dependen
 {
   "dependencies": {
     "@capacitor/app": "^7.0.0",
-    "@capacitor/cli": "^7.0.0",
     "@capacitor/core": "^7.0.0",
     "@capacitor/splash-screen": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
   }
 }
 ```
@@ -85,9 +89,11 @@ Assuming that you've installed Capacitor mode already, this is how your dependen
 {
   "dependencies": {
     "@capacitor/app": "^6.0.0",
-    "@capacitor/cli": "^6.0.0",
     "@capacitor/core": "^6.0.0",
     "@capacitor/splash-screen": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
   }
 }
 ```
@@ -108,9 +114,11 @@ Assuming that you've installed Capacitor mode already, this is how your dependen
 {
   "dependencies": {
     "@capacitor/app": "^5.0.0",
-    "@capacitor/cli": "^5.0.0",
     "@capacitor/core": "^5.0.0",
     "@capacitor/splash-screen": "^5.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^5.0.0"
   }
 }
 ```
