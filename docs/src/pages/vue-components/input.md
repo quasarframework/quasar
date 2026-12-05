@@ -81,7 +81,7 @@ As a helper, you can use `clearable` prop so user can reset model to `null` thro
 
 ### Input types
 
-The following QInputs make use of the `type` prop in order to render native equivalent `<input type="...">` inside of them.
+The following QInputs make use of the `type` prop in order to render native equivalent `<input type="...">` inside of them. You can change `type` dynamically; caret restoration is skipped if the new native input type does not support text selection.
 
 > [!NOTE]
 > Support and behavior is the subject entirely of the browser rendering the page and not Quasar's core code.

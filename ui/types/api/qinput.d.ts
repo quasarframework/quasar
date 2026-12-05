@@ -8,6 +8,9 @@ type WithKnownType<
 > = Omit<TElement, "type"> & { type: TType };
 
 /**
+ * For a dynamic type, pass the union of possible types and check the current
+ * native element type before using type-specific methods such as setSelectionRange.
+ *
  * @example
  * ```ts
  * QInputNativeElement                      // HTMLInputElement | HTMLTextAreaElement

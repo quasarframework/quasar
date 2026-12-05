@@ -33,7 +33,7 @@
 
     "type": {
       "type": "String",
-      "desc": "Input type",
+      "desc": "Native input type; can change dynamically. Caret restoration only applies to text-like types.",
       "default": "'text'",
       "values": [
         "'text'",
