@@ -11,6 +11,8 @@ Should you supply a function (`getValue` from the typing below) to get the value
 
 On SSR/SSG, it takes into account the process of hydration so that your component won't generate any such errors.
 
+Set `required: false` to keep a missing id as `null`. This applies when `getValue` returns `null` or `undefined`, and when no getter is supplied.
+
 ## Syntax
 
 ```js
@@ -18,6 +20,7 @@ import { useId } from 'quasar'
 
 setup () {
   const id = useId()
+  const optionalId = useId({ required: false }) // optionalId.value is null
   // ...
 }
 ```
