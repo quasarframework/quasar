@@ -12,7 +12,8 @@ import { noop } from '../../utils/event/event.js'
 import { createGlobalNode } from '../../utils/private.config/nodes.js'
 import { isObject } from '../../utils/is/is.js'
 
-let uid = 0
+let uid = 0,
+  progressUid = 0
 
 const defaults = {}
 const groups = {}
@@ -124,6 +125,9 @@ function addNotification(config, $q, originalApi) {
   if (notif.timeout === 0) {
     notif.progress = false
   } else if (notif.progress) {
+    // each call (re)arms the timeout (new, grouped or updated
+    // notification), so the bar gets a fresh key to start over with it
+    notif.meta.progressKey = progressUid++
     notif.meta.progressClass =
       'q-notification__progress' +
       (notif.progressClass ? ` ${notif.progressClass}` : '')
@@ -482,7 +486,7 @@ function getComponent() {
                   if (notif.progress) {
                     child.push(
                       h('div', {
-                        key: `${meta.uid}|p|${meta.badge}`,
+                        key: `${meta.uid}|p|${meta.progressKey}`,
                         class: meta.progressClass,
                         style: meta.progressStyle
                       })
