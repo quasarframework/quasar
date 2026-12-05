@@ -38,10 +38,10 @@ const mountedList = []
 // X.hydration.fixtures.js), which cannot drift the way a hand-typed
 // path can. Plain root-relative paths stay supported for tests
 // borrowing another file's fixtures.
-function resolveFixturesPath(fixturesPath) {
+export function resolveFixturesPath(fixturesPath) {
   if (!/^(https?|file):/.test(fixturesPath)) return fixturesPath
 
-  return new URL(fixturesPath).pathname
+  return decodeURIComponent(new URL(fixturesPath).pathname)
     .replace(/^\/@fs/, '') // vite's filesystem-serving prefix, if any
     .replace(/^\/([A-Za-z]:\/)/, '$1') // "/C:/..." -> "C:/..." (Windows)
     .replace(/\.test\.js$/, '.fixtures.js')

@@ -7,6 +7,8 @@
 
 ## Test environment
 
+Hydration fixtures accept module URLs, including encoded spaces and Unicode in checkout paths. Plain filesystem paths are kept as supplied.
+
 Tests run in a real headless Chromium browser through
 [Vitest browser mode](https://vitest.dev/guide/browser/) (Playwright provider),
 not in jsdom. The Chromium binary is installed automatically the first time
