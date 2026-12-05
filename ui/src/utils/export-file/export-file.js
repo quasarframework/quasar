@@ -23,8 +23,9 @@ function clean(link) {
  * byteOrderMark  - (BOM) Example: '\uFEFF'
  *                  https://en.wikipedia.org/wiki/Byte_order_mark
  *
- * encoding       - Performs a TextEncoder.encode() over the rawData;
- *                  Example: 'windows-1252' (ANSI, a subset of ISO-8859-1)
+ * encoding       - Performs a TextEncoder.encode() over the rawData; TextEncoder
+ *                  only produces UTF-8 (whatever the name given), so it cannot
+ *                  output a legacy charset such as 'windows-1252'
  *                  https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder
  */
 export default function exportFile(fileName, rawData, opts = {}) {
