@@ -52,6 +52,10 @@ export function debounce<F extends (...args: any[]) => any>(
   readonly isPending: boolean;
 };
 
+/**
+ * Delays the latest call until the next browser frame.
+ * Calls made from within the callback are scheduled for the following frame.
+ */
 export function frameDebounce<F extends (...args: any[]) => any>(
   fn: F
 ): ((this: ThisParameterType<F>, ...args: Parameters<F>) => void) & {

@@ -88,6 +88,48 @@ describe('[frameDebounce API]', () => {
         expect(callback).toHaveBeenCalledTimes(1)
       })
 
+      test('schedules a call made by the callback on the following frame', () => {
+        const firstContext = { name: 'first' }
+        const nextContext = { name: 'next' }
+        const callback = vi.fn(value => {
+          if (value === 'first') {
+            fn.call(nextContext, 'next')
+          }
+        })
+        const fn = frameDebounce(callback)
+
+        fn.call(firstContext, 'first')
+        vi.advanceTimersByTime(17)
+
+        expect(callback).toHaveBeenCalledExactlyOnceWith('first')
+        expect(callback.mock.contexts[0]).toBe(firstContext)
+
+        vi.advanceTimersByTime(17)
+
+        expect(callback).toHaveBeenCalledTimes(2)
+        expect(callback).toHaveBeenLastCalledWith('next')
+        expect(callback.mock.contexts[1]).toBe(nextContext)
+      })
+
+      test('can schedule another call after the callback throws', () => {
+        const callback = vi
+          .fn()
+          .mockImplementationOnce(() => {
+            throw new Error('Callback failed')
+          })
+          .mockImplementation(() => {})
+        const fn = frameDebounce(callback)
+
+        fn('first')
+        expect(() => vi.advanceTimersByTime(17)).toThrow('Callback failed')
+
+        fn('next')
+        vi.advanceTimersByTime(17)
+
+        expect(callback).toHaveBeenCalledTimes(2)
+        expect(callback).toHaveBeenLastCalledWith('next')
+      })
+
       test('multiple independent instances', () => {
         const callback1 = vi.fn()
         const callback2 = vi.fn()

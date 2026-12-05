@@ -442,6 +442,18 @@ window.addEventListener(
 )
 ```
 
+Calling the debounced function from inside its callback schedules another call on the following frame:
+
+```js
+let framesLeft = 3
+const update = frameDebounce(() => {
+  console.log(framesLeft)
+  if (--framesLeft > 0) update()
+})
+
+update() // logs 3, 2, 1 on consecutive frames
+```
+
 > [!TIP]
 > Inside a component, prefer the [useAnimationFrame](/vue-composables/use-animation-frame) composable: it schedules a Function on the next frame too, with the pending frame dropped when the component gets destroyed.
 
