@@ -346,6 +346,27 @@ describe('[colors API]', () => {
     })
 
     describe('[(function)blend]', () => {
+      test('keeps the hex return format for transparent string inputs', () => {
+        expect(colors.blend('#ff000000', '#0000ff00')).toBe('#00000000')
+      })
+
+      test.each([
+        { background: { r: 0, g: 0, b: 255, a: 0 } },
+        { background: '#0000ff00' }
+      ])(
+        'returns transparent black when both input colors are transparent %#',
+        ({ background }) => {
+          expect(
+            colors.blend({ r: 255, g: 0, b: 0, a: 0 }, background)
+          ).toEqual({
+            r: 0,
+            g: 0,
+            b: 0,
+            a: 0
+          })
+        }
+      )
+
       test.each([
         ['black', 'white', '#000000', '#ffffff', '#000000ff'],
         ['white', 'black', '#ffffff', '#000000', '#ffffffff'],

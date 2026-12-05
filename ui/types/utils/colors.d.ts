@@ -25,9 +25,17 @@ export namespace colors {
   function luminosity(color: string | colorsRgba): number;
   function brightness(color: string | colorsRgba): number;
   function blend(
-    foregroundColor: string | colorsRgba,
+    foregroundColor: string,
     backgroundColor: string | colorsRgba
   ): string;
+  function blend(
+    foregroundColor: colorsRgba,
+    backgroundColor: string | colorsRgba
+  ): colorsRgba;
+  function blend(
+    foregroundColor: string | colorsRgba,
+    backgroundColor: string | colorsRgba
+  ): string | colorsRgba;
   function changeAlpha(color: string, offset: number): string;
   function getPaletteColor(colorName: NamedColor): string;
 }

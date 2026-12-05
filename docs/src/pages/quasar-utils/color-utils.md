@@ -58,7 +58,14 @@ Calculates the [blend](https://www.w3.org/TR/compositing-1/#simplealphacompositi
 Accepts a HEX/A String or a RGB/A Object as `fgColor` / `bgColor`.
 If the alpha channel of the `fgColor` is completely opaque, then the result will be the `fgColor`.
 If the alpha channel of the `bgColor` is completely opaque, then the resulting blended color will also be opaque.
-Returns the same type as input for fgColor.
+Returns the same type as input for fgColor. When both colors are completely transparent, the result is transparent black: `#00000000` for a string foreground or `{ r: 0, g: 0, b: 0, a: 0 }` for an object foreground.
+
+```js
+import { colors } from 'quasar'
+
+const result = colors.blend({ r: 255, g: 0, b: 0, a: 50 }, '#0000ff')
+// result is { r: 128, g: 0, b: 128, a: 100 }, also inferred as an RGBA object in TypeScript
+```
 
 ### changeAlpha (color, offset)
 
