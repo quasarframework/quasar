@@ -30,6 +30,7 @@ interface ExportFileOpts {
 }
 
 // others utils
+/** Deep copies data while preserving function values by reference. */
 export function clone<T>(data: T): T;
 
 export function noop(): void;
