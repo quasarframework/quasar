@@ -19,6 +19,46 @@ describe('[clone API]', () => {
         expect(result).toBe(value)
       })
 
+      test.each([
+        ['arrow', value => value + 1],
+        [
+          'method',
+          {
+            callback(value) {
+              return value + 1
+            }
+          }.callback
+        ],
+        [
+          'bound',
+          function increment(value) {
+            return value + this.increment
+          }.bind({ increment: 1 })
+        ]
+      ])('preserves %s callbacks in cloned objects', (_, callback) => {
+        const source = { nested: { callback } }
+        const result = clone(source)
+
+        expect(result).not.toBe(source)
+        expect(result.nested).not.toBe(source.nested)
+        expect(result.nested.callback).toBe(callback)
+        expect(result.nested.callback(1)).toBe(2)
+      })
+
+      test('does not mutate properties on a function while cloning it', () => {
+        function callback() {
+          return 42
+        }
+        const settings = { enabled: true }
+        callback.settings = settings
+
+        const result = clone(callback)
+
+        expect(result).toBe(callback)
+        expect(result()).toBe(42)
+        expect(callback.settings).toBe(settings)
+      })
+
       test('clone(Date)', () => {
         const date = new Date(150)
         const result = clone(date)

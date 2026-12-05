@@ -1,7 +1,7 @@
 ---
 title: Other Utils
 desc: A set of miscellaneous Quasar methods for debouncing or throttling functions, deep copying objects, cross-platform URL opening or handling DOM events.
-keys: openURL,copyToClipboard,exportFile,debounce,frameDebounce,throttle,extend,uid,event
+keys: openURL,copyToClipboard,exportFile,debounce,frameDebounce,throttle,clone,extend,uid,event
 ---
 
 > [!NOTE]
@@ -474,6 +474,24 @@ The throttled Function carries two methods: `cancel()` drops the waiting call an
 
 > [!TIP]
 > Inside a component, prefer the [useThrottle](/vue-composables/use-throttle) composable: the same throttled Function, with the waiting call dropped when the component gets destroyed.
+
+## clone - Deep Copy Objects
+
+Use `clone()` to make a deep copy of an object or collection. Function values are kept by reference, so callbacks retain their behavior and attached properties.
+
+```js
+import { clone } from 'quasar'
+
+const original = {
+  options: { enabled: true },
+  onSelect: item => item.id
+}
+const copy = clone(original)
+
+copy.options.enabled = false // original.options.enabled is still true
+copy.onSelect({ id: 42 }) // 42
+copy.onSelect === original.onSelect // true
+```
 
 ## extend - (Deep) Copy Objects
 
