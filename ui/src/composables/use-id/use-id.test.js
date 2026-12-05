@@ -19,6 +19,12 @@ describe('[useId API]', () => {
         expect(result).toMatch(uidRE)
       })
 
+      test('does not generate an optional id when no getter is provided', () => {
+        const { value: result } = useId({ required: false })
+
+        expect(result).toBeNull()
+      })
+
       test('useId({ getValue })', () => {
         const { value: result } = useId({
           getValue: () => 'MyValue'

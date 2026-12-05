@@ -40,5 +40,5 @@ export default function useId({ getValue, required = true } = {}) {
 
   return getValue !== void 0
     ? computed(() => getId(getValue(), required))
-    : ref(`f_${uid()}`) // getId(null, true)
+    : ref(getId(null, required))
 }

@@ -295,6 +295,7 @@ export function useInterval(): {
 
 export function useId(opts?: {
   getValue?: () => string | null | undefined;
+  /** Generate an id when no value is supplied. Defaults to true. */
   required?: boolean;
 }): Ref<string | null>;
 
