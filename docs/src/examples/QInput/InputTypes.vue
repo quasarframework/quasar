@@ -18,6 +18,15 @@
         </template>
       </q-input>
 
+      <q-input
+        v-model="amount"
+        filled
+        :type="editingAmount ? 'number' : 'text'"
+        hint="Number while focused"
+        @focus="editingAmount = true"
+        @blur="editingAmount = false"
+      />
+
       <q-input v-model="email" filled type="email" hint="Email" />
 
       <q-input v-model="search" filled type="search" hint="Search">
@@ -42,6 +51,8 @@ import { ref } from 'vue'
 
 const password = ref('')
 const isPwd = ref(true)
+const amount = ref('12')
+const editingAmount = ref(false)
 const email = ref('')
 const search = ref('')
 const tel = ref('')

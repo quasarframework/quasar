@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 
 import QPopupProxy from '../popup-proxy/QPopupProxy.js'
 import QInput from './QInput.js'
@@ -1759,6 +1759,23 @@ describe('[QInput API]', () => {
   })
 
   describe('[Generic]', () => {
+    test('skips caret restoration when the input type changes before the next tick', async () => {
+      const wrapper = mountInput({ modelValue: '12', type: 'text' })
+      const input = wrapper.get('input').element
+      input.focus()
+      input.setSelectionRange(2, 2)
+      const setSelectionRange = vi.spyOn(input, 'setSelectionRange')
+
+      wrapper.setProps({ type: 'number' })
+      input.value = '123'
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await nextTick()
+
+      expect(input.type).toBe('number')
+      expect(setSelectionRange).not.toHaveBeenCalled()
+      expect(wrapper.emitted('update:modelValue').at(-1)).toEqual(['123'])
+    })
+
     test('should not throw error on render', () => {
       const wrapper = mountInput()
 

@@ -316,6 +316,7 @@ export default /*#__PURE__*/ createComponent({
             nextTick(() => {
               if (
                 e.target === document.activeElement &&
+                isTypeText.value &&
                 val.indexOf(e.target.value) === 0
               ) {
                 e.target.setSelectionRange(selectionStart, selectionEnd)
