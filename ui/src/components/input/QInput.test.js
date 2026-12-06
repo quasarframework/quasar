@@ -998,6 +998,36 @@ describe('[QInput API]', () => {
 
         expect(wrapper.get('input').attributes('type')).toBe('datetime-local')
       })
+
+      test('does not call setSelectionRange when type changes to "number" before nextTick (#18614)', async () => {
+        const wrapper = mountInput({
+          modelValue: '',
+          type: 'text',
+          'onUpdate:modelValue': val => {
+            wrapper.setProps({ modelValue: val, type: 'number' })
+          }
+        })
+        const input = wrapper.get('input').element
+
+        input.focus()
+        input.value = '12'
+        input.setSelectionRange(1, 1)
+
+        const setSelectionRangeSpy = vi.spyOn(input, 'setSelectionRange')
+
+        input.dispatchEvent(
+          new InputEvent('input', {
+            bubbles: true,
+            inputType: 'insertText',
+            data: '12'
+          })
+        )
+        await flushPromises()
+
+        expect(input.type).toBe('number')
+        expect(input.value).toBe('12')
+        expect(setSelectionRangeSpy).not.toHaveBeenCalled()
+      })
     })
 
     describe('[(prop)debounce]', () => {
