@@ -315,6 +315,7 @@ export default /*#__PURE__*/ createComponent({
           if (selectionStart !== void 0 && selectionEnd !== void 0) {
             nextTick(() => {
               if (
+                isTypeText.value &&
                 e.target === document.activeElement &&
                 val.indexOf(e.target.value) === 0
               ) {
