@@ -83,7 +83,7 @@ _The schedule may change based on unforeseen and/or out of the ordinary circumst
 
 ### Q1-Q4 2025
 
-- 🚫 (CANCELLED 😢) CLI Auto-routing -- our efforts are superseeded by Vue Router v5 having this out of the box
+- 🚫 (CANCELLED 😢) CLI Auto-routing -- our efforts are superseded by Vue Router v5 having this out of the box
 
 ### Q2-Q4 2024
 
