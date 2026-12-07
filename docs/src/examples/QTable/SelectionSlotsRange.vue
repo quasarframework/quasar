@@ -26,7 +26,11 @@
           :model-value="scope.selected"
           @update:model-value="
             (val, evt) => {
-              Object.getOwnPropertyDescriptor(scope, 'selected').set(val, evt)
+              Object.getOwnPropertyDescriptor(scope, 'selected').set.call(
+                scope,
+                val,
+                evt
+              )
             }
           "
         />

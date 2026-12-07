@@ -91,8 +91,8 @@ const bodySelectionScopeDescriptors = {
     get() {
       return this[scopeOwnerKey].isRowSelected(this.key)
     },
-    set(adding) {
-      this[scopeOwnerKey].updateSelection([this.key], [this.row], adding)
+    set(adding, evt) {
+      this[scopeOwnerKey].updateSelection([this.key], [this.row], adding, evt)
     }
   },
   expand: expandDescriptor
