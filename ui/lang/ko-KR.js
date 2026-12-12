@@ -51,7 +51,7 @@ export default {
     loading: '불러오는 중...',
     selectedRecords: rows =>
       rows > 0 ? rows + '개가 선택되었습니다.' : '선택된 항목이 없습니다.',
-    recordsPerPage: '페이지 당 개수:',
+    recordsPerPage: '페이지당 개수:',
     allRows: '전체',
     pagination: (start, end, total) => total + ' 중 ' + start + '-' + end,
     columns: '열',
