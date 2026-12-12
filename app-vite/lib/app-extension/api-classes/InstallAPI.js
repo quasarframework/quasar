@@ -119,7 +119,7 @@ export class InstallAPI extends BaseAPI {
   }
 
   /**
-   * Get the version of an an app's package.
+   * Get the version of an app's package.
    *
    * @param {string} packageName
    * @return {string|undefined} version of app's package
