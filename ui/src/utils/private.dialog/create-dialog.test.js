@@ -91,6 +91,23 @@ describe('[createDialog API]', () => {
         expect(hideSpy).toHaveBeenCalledTimes(1)
         expect(document.querySelector('.dialog-leaf')).toBe(null)
       })
+
+      test('hide() and update() are no-ops once the dialog got dismissed', async () => {
+        const hideSpy = vi.fn()
+
+        const api = createCustomDialog(defineLeaf(vi.fn(), hideSpy))
+
+        await nextTick()
+        api.hide()
+        expect(hideSpy).toHaveBeenCalledTimes(1)
+        expect(document.querySelector('.dialog-leaf')).toBe(null)
+
+        // app code hiding a dialog the user already closed
+        // (a "finally" block, a route leave hook, ...)
+        expect(api.hide()).toBe(api)
+        expect(api.update({ title: 'Done' })).toBe(api)
+        expect(hideSpy).toHaveBeenCalledTimes(1)
+      })
     })
   })
 })
