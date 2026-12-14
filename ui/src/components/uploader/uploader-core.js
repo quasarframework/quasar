@@ -315,6 +315,9 @@ export function getRenderer(getPlugin, expose) {
   }
 
   function addFilesToQueue(e, fileList) {
+    // the native file picker can report its result after we unmounted
+    if (vm.isUnmounted === true) return
+
     const localFiles = processFiles(e, fileList, state.files.value, true)
     const fileInput = getFileInput()
 
