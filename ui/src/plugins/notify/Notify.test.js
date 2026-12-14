@@ -6,6 +6,9 @@ import Notify from './Notify.js'
 
 const mountPlugin = () => mount({ render: () => h('div') })
 
+const getProgressBar = notifClass =>
+  document.querySelector(`.${notifClass} .q-notification__progress`)
+
 // We override Quasar install so it installs this plugin
 const quasarVuePlugin = config.global.plugins.find(
   entry => entry.name === 'Quasar'
@@ -39,6 +42,64 @@ describe('[Notify API]', () => {
 
         dismiss()
         expect(onDismiss).toHaveBeenCalledTimes(1)
+      })
+
+      test('restarts the progress bar each time an update re-arms the timeout', async () => {
+        mountPlugin()
+        await nextTick()
+
+        const update = Notify.create({
+          message: 'Connecting',
+          group: false,
+          progress: true,
+          timeout: 5000,
+          classes: 'notify-progress-test'
+        })
+        await nextTick()
+
+        let bar = getProgressBar('notify-progress-test')
+        expect(bar).not.toBe(null)
+
+        // every update restarts the timeout, so the bar
+        // must start over too (a new element, a new animation)
+        for (const message of ['Still connecting', 'Almost there']) {
+          update({ message })
+          await nextTick()
+
+          const newBar = getProgressBar('notify-progress-test')
+          expect(newBar).not.toBe(null)
+          expect(newBar).not.toBe(bar)
+          bar = newBar
+        }
+
+        update()
+      })
+
+      test('restarts the progress bar each time a grouped notification repeats', async () => {
+        mountPlugin()
+        await nextTick()
+
+        const opts = {
+          message: 'Saved',
+          progress: true,
+          timeout: 5000,
+          classes: 'notify-group-progress-test'
+        }
+
+        Notify.create(opts)
+        await nextTick()
+
+        const bar = getProgressBar('notify-group-progress-test')
+        expect(bar).not.toBe(null)
+
+        const dismiss = Notify.create(opts)
+        await nextTick()
+
+        const newBar = getProgressBar('notify-group-progress-test')
+        expect(newBar).not.toBe(null)
+        expect(newBar).not.toBe(bar)
+
+        dismiss()
       })
     })
 
