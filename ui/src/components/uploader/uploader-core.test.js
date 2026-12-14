@@ -430,6 +430,32 @@ describe('[uploaderCore API]', () => {
         expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith('blob:thumb')
       })
 
+      test('ignores files picked after it goes away', () => {
+        const createObjectURL = vi
+          .spyOn(window.URL, 'createObjectURL')
+          .mockReturnValue('blob:thumb')
+        const onAdded = vi.fn()
+        const onError = vi.fn(evt => evt.preventDefault())
+        window.addEventListener('error', onError)
+
+        mountCore({ autoUpload: true, onAdded })
+        const input = wrapper.get('input[type="file"]').element
+
+        wrapper.unmount()
+        wrapper = void 0
+
+        // the native picker reports its result after the uploader unmounted
+        Object.defineProperty(input, 'files', {
+          value: [makeFile('a.png', { type: 'image/png' })]
+        })
+        input.dispatchEvent(new Event('change'))
+        window.removeEventListener('error', onError)
+
+        expect(onError).not.toHaveBeenCalled()
+        expect(onAdded).not.toHaveBeenCalled()
+        expect(createObjectURL).not.toHaveBeenCalled()
+      })
+
       test('stops accepting files once the plugin reports an upload', async () => {
         const isUploading = ref(false)
         mountCore({ plugin: { isUploading } })
