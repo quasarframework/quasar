@@ -150,7 +150,7 @@ export default /*#__PURE__*/ createComponent({
         // for click trigger
         const evt = new MouseEvent('click', e)
         evt.qKeyEvent = true
-        rootRef.value.dispatchEvent(evt)
+        rootRef.value?.dispatchEvent(evt)
       }
 
       emit('keyup', e)
