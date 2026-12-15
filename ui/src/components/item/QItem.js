@@ -141,12 +141,13 @@ export default /*#__PURE__*/ createComponent({
     }
 
     function onKeyup(e) {
-      // is it already destroyed? an element leaving through a transition
-      // outlives its component, keeps the focus and still gets the keyup
-      if (rootRef.value === null) return
-
       if (isClickable.value && isKeyCode(e, [13, 32])) {
         stopAndPrevent(e)
+
+        // is it already destroyed? an element leaving through a transition
+        // outlives its component, keeps the focus and still gets the keyup;
+        // it is stopped above, so a clickable ancestor does not click either
+        if (rootRef.value === null) return
 
         // for ripple
         e.qKeyEvent = true
