@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { h } from 'vue'
+import { TransitionGroup, defineComponent, h, nextTick, ref } from 'vue'
 import { describe, expect, test, vi } from 'vitest'
 
 import { getRouter } from 'testing/runtime/router.js'
@@ -445,6 +445,70 @@ describe('[QItem API]', () => {
       await target.trigger('keyup', { keyCode: 13 })
 
       expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    test('a leaving unmounted item ignores keyup activation', async () => {
+      const errorHandler = vi.fn()
+      const names = ref(['Alice', 'Bob'])
+      const style = document.createElement('style')
+      style.textContent =
+        '.test-leaving-item-active { transition: opacity 50ms linear; }'
+      document.head.append(style)
+
+      try {
+        const wrapper = mount(
+          defineComponent({
+            setup() {
+              return () =>
+                h(
+                  TransitionGroup,
+                  { name: 'test-leaving-item', tag: 'div' },
+                  () =>
+                    names.value.map(name =>
+                      h(
+                        QItem,
+                        {
+                          key: name,
+                          clickable: true,
+                          onKeydown: evt => {
+                            if (evt.key === 'Enter') {
+                              names.value = names.value.filter(
+                                item => item !== name
+                              )
+                            }
+                          }
+                        },
+                        () => name
+                      )
+                    )
+                )
+            }
+          }),
+          {
+            global: {
+              stubs: { transition: false, 'transition-group': false },
+              config: { errorHandler }
+            }
+          }
+        )
+
+        const alice = wrapper.get('.q-item')
+        alice.element.focus()
+        await alice.trigger('keydown', { key: 'Enter', keyCode: 13 })
+        await nextTick()
+
+        const leaving = wrapper
+          .findAll('.q-item')
+          .find(item => item.text() === 'Alice')
+
+        expect(leaving?.element).toBe(alice.element)
+
+        await leaving.trigger('keyup', { key: 'Enter', keyCode: 13 })
+
+        expect(errorHandler).not.toHaveBeenCalled()
+      } finally {
+        style.remove()
+      }
     })
 
     test('derives its default ARIA role from the wrapping QList', () => {
