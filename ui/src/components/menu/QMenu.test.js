@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { KeepAlive, createVNode, defineComponent, h } from 'vue'
+import { KeepAlive, createVNode, defineComponent, h, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { getRouter } from 'testing/runtime/router.js'
@@ -2158,6 +2158,83 @@ describe('[QMenu API]', () => {
 
       expect(onHide).toHaveBeenCalledTimes(1)
       expect(getPortalEl()).toBe(null)
+    })
+
+    test('does not activate unrendered content when an iOS keep-alive page deactivates', async () => {
+      const originalIos = client.is.ios
+      client.is.ios = true
+      const errorHandler = vi.fn()
+      const isOpen = ref(false)
+      const page = ref('home')
+
+      const PageLeaver = defineComponent({
+        name: 'PageLeaver',
+        props: { isLeaving: Boolean },
+        emits: ['leave'],
+        setup(props, { emit }) {
+          watch(
+            () => props.isLeaving,
+            leaving => {
+              if (leaving) emit('leave')
+            }
+          )
+
+          return () => null
+        }
+      })
+
+      const HomePage = defineComponent({
+        name: 'HomePage',
+        emits: ['leave'],
+        setup(_, { emit }) {
+          return () =>
+            h('div', [
+              h('div', { class: 'my-anchor', tabindex: 0 }, [
+                h('span', 'Anchor'),
+                isOpen.value
+                  ? h(QMenu, { modelValue: true }, () => 'Menu content')
+                  : null
+              ]),
+              h(PageLeaver, {
+                isLeaving: isOpen.value,
+                onLeave: () => emit('leave')
+              })
+            ])
+        }
+      })
+
+      const Host = defineComponent({
+        name: 'Host',
+        setup() {
+          return () =>
+            h(KeepAlive, null, {
+              default: () =>
+                page.value === 'home'
+                  ? h(HomePage, {
+                      onLeave: () => {
+                        page.value = 'other'
+                      }
+                    })
+                  : h('div', 'Other page')
+            })
+        }
+      })
+
+      try {
+        activeWrapper = mount(Host, {
+          attachTo: document.body,
+          global: { config: { errorHandler } }
+        })
+
+        isOpen.value = true
+        await flushPromises()
+        await vi.runAllTimersAsync()
+
+        expect(page.value).toBe('other')
+        expect(errorHandler).not.toHaveBeenCalled()
+      } finally {
+        client.is.ios = originalIos
+      }
     })
 
     test('positions through the JS engine when anchored inside a shadow root', async () => {
