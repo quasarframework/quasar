@@ -10,7 +10,7 @@ const MILLISECONDS_IN_DAY = 86_400_000,
   token =
     /\[((?:[^\]\\]|\\]|\\)*)\]|do|d{1,4}|Mo|M{1,4}|m{1,2}|wo|w{1,2}|Qo|Do|DDDo|D{1,4}|YY(?:YY)?|GG(?:GG)?|H{1,2}|h{1,2}|s{1,2}|S{1,3}|Z{1,2}|a{1,2}|[AQExX]/g,
   reverseToken =
-    /(\[[^\]]*\])|do|d{1,4}|Mo|M{1,4}|m{1,2}|wo|w{1,2}|Qo|Do|DDDo|D{1,4}|YY(?:YY)?|GG(?:GG)?|H{1,2}|h{1,2}|s{1,2}|S{1,3}|Z{1,2}|a{1,2}|[AQExX]|([.*+:?^,\s${}()|\\]+)/g,
+    /(\[(?:[^\]\\]|\\]|\\)*\])|do|d{1,4}|Mo|M{1,4}|m{1,2}|wo|w{1,2}|Qo|Do|DDDo|D{1,4}|YY(?:YY)?|GG(?:GG)?|H{1,2}|h{1,2}|s{1,2}|S{1,3}|Z{1,2}|a{1,2}|[AQExX]|([.*+:?^,\s${}()|\\]+)/g,
   escapeRegexRE = /[.*+?^${}()|[\]\\]/g,
   regexStore = new Map(),
   localeStore = new WeakMap(),
@@ -258,7 +258,7 @@ function getRegexData(mask, dateLocale) {
       default: {
         index--
         if (match[0] === '[') {
-          match = match.slice(1, -1)
+          match = match.slice(1, -1).replaceAll(String.raw`\]`, ']')
         }
 
         return escapeRegex(match)
