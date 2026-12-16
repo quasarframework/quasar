@@ -182,6 +182,10 @@ describe('[date API]', () => {
     })
 
     describe('[(function)extractDate]', () => {
+      afterEach(() => {
+        vi.unstubAllGlobals()
+      })
+
       test('extracts all local date and time components', () => {
         const result = date.extractDate(
           '2024-02-29 13:05:06.789',
@@ -218,6 +222,41 @@ describe('[date API]', () => {
           date.extractDate('2024-02-29 13:05 Z', 'YYYY-MM-DD HH:mm Z').getTime()
         ).toBe(Date.UTC(2024, 1, 29, 13, 5))
       })
+
+      test.each([
+        ['Europe/Podgorica', '2026-10-25T00:30:00.000Z'],
+        ['Europe/Podgorica', '2026-10-25T01:30:00.000Z'],
+        ['America/New_York', '2026-11-01T05:30:00.000Z'],
+        ['America/New_York', '2026-11-01T06:30:00.000Z']
+      ])(
+        'keeps the exact time of a timestamp in %s (%s)',
+        (timezone, value) => {
+          mockDateInTimezone(timezone)
+          const time = Date.parse(value)
+
+          expect(date.extractDate(String(time / 1000), 'X').getTime()).toBe(
+            time
+          )
+          expect(date.extractDate(String(time), 'x').getTime()).toBe(time)
+        }
+      )
+
+      test.each([
+        ['Europe/Podgorica', '2026-03-29T02:30:00+00:00'],
+        ['Europe/Podgorica', '2026-10-25T02:30:00+01:00'],
+        ['Europe/Podgorica', '2026-10-24T21:30:00-05:00'],
+        ['America/New_York', '2026-03-08T02:30:00+00:00'],
+        ['America/New_York', '2026-11-01T01:30:00-05:00']
+      ])(
+        'honors the timezone offset around a DST switch in %s (%s)',
+        (timezone, value) => {
+          mockDateInTimezone(timezone)
+
+          expect(
+            date.extractDate(value, 'YYYY-MM-DDTHH:mm:ssZ').getTime()
+          ).toBe(Date.parse(value))
+        }
+      )
 
       test('resolves an ISO week date into a calendar date', () => {
         const value = new Date(2020, 9, 4)
