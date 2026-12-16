@@ -471,7 +471,7 @@ export function extractDate(str, mask, dateLocale) {
     return new Date(Number.NaN)
   }
 
-  const date = new Date(
+  const parts = [
     d.year,
     d.month === null ? null : d.month - 1,
     d.day === null ? 1 : d.day,
@@ -479,13 +479,11 @@ export function extractDate(str, mask, dateLocale) {
     d.minute,
     d.second,
     d.millisecond
-  )
+  ]
 
-  const tzOffset = date.getTimezoneOffset()
-
-  return d.timezoneOffset === null || d.timezoneOffset === tzOffset
-    ? date
-    : getChange(date, { minutes: d.timezoneOffset - tzOffset }, 1)
+  return d.timezoneOffset === null
+    ? new Date(...parts)
+    : new Date(Date.UTC(...parts) + d.timezoneOffset * MILLISECONDS_IN_MINUTE)
 }
 
 export function __splitDate(str, mask, dateLocale, calendar, defaultModel) {
@@ -536,6 +534,7 @@ export function __splitDate(str, mask, dateLocale, calendar, defaultModel) {
     date.minute = d.getMinutes()
     date.second = d.getSeconds()
     date.millisecond = d.getMilliseconds()
+    date.timezoneOffset = d.getTimezoneOffset()
   } else {
     if (map.YYYY !== void 0) {
       date.year = Number.parseInt(match[map.YYYY], 10)
