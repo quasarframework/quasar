@@ -226,9 +226,15 @@ export default /*#__PURE__*/ createComponent({
 
       const stepVal =
           ([34, 33].includes(evt.keyCode) ? 10 : 1) * state.keyStep.value,
+        // ArrowLeft/ArrowRight follow the visual direction (RTL included);
+        // ArrowUp/ArrowDown and PageUp/PageDown are not flipped by RTL
+        reversed =
+          evt.keyCode === 37 || evt.keyCode === 39
+            ? state.isReversed.value
+            : props.reverse === true,
         offset =
           ([34, 37, 40].includes(evt.keyCode) ? -1 : 1) *
-          (state.isReversed.value ? -1 : 1) *
+          (reversed ? -1 : 1) *
           (props.vertical ? -1 : 1) *
           stepVal
 
