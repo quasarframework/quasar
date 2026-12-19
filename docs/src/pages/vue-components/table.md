@@ -66,9 +66,9 @@ columns: [
 
     // (optional) compare function if you have
     // some custom data or want a specific way to compare two rows
-    // Rows with null or undefined values keep their relative order.
-    // They come first when ascending and last when descending.
-    // QTable skips this function for those values. Use "rawSort" to compare them too.
+    // Without a table "sort-method" or column "rawSort", QTable skips
+    // this function for null or undefined values. Those rows keep their
+    // relative order and come first when ascending and last when descending.
     sort: (a, b, rowA, rowB) => parseInt(a, 10) - parseInt(b, 10),
     // function return value:
     //   * is less than 0 then sort a to an index lower than b, i.e. a comes first
@@ -76,10 +76,8 @@ columns: [
     //   * is greater than 0 then sort b to an index lower than a, i.e. b comes first
 
     // (optional) requires Quasar v2.13+
-    // compare function if you have
-    // some custom data or want a specific way to compare two rows
-    // --> note that there is an alternative "sort" method (above) if you don't
-    // want to handle (by yourself) rows with null/undefined as value
+    // Use "rawSort" instead of "sort" to compare all values, including
+    // null and undefined. If both are set, "rawSort" takes precedence.
     rawSort: (a, b, rowA, rowB) => parseInt(a, 10) - parseInt(b, 10),
     // has the same return value as the alternative "sort" method above
 
