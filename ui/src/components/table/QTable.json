@@ -199,7 +199,7 @@
         },
         "sort": {
           "type": "Function",
-          "desc": "Compare function if you have some custom data or want a specific way to compare two rows; rows with null/undefined values will get sorted without triggering this method (use 'rawSort' instead if you want to handle those values too)",
+          "desc": "Compare two rows. Rows with null or undefined values keep their relative order without calling this function. They come first in ascending order and last in descending order. Use 'rawSort' to compare those values too",
           "examples": [
             "(a, b, _rowA, _rowB) => parseInt(a, 10) - parseInt(b, 10)"
           ],

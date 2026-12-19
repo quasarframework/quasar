@@ -49,11 +49,12 @@ export function useTableSort(
             if (col.rawSort !== void 0) {
               return col.rawSort(A, B, a, b) * dir
             }
+            const bIsEmpty = B === null || B === void 0
             if (A === null || A === void 0) {
-              return -1 * dir
+              return bIsEmpty ? 0 : -dir
             }
-            if (B === null || B === void 0) {
-              return Number(dir)
+            if (bIsEmpty) {
+              return dir
             }
             if (col.sort !== void 0) {
               // gets called without rows that have null/undefined as value
