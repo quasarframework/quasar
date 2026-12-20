@@ -51,13 +51,18 @@ export function useTableRowSelection(props, emit, computedRows, getRowKey) {
   function updateSelection(keys, rows, added, evt) {
     emit('selection', { rows, added, keys, evt })
 
-    const payload = singleSelection.value
-      ? added
-        ? rows
-        : []
-      : added
-        ? [...props.selected, ...rows]
-        : props.selected.filter(row => !keys.includes(getRowKey.value(row)))
+    let payload
+
+    if (singleSelection.value) {
+      payload = added ? rows : []
+    } else if (added) {
+      payload = [...props.selected, ...rows]
+    } else {
+      const removedKeys = new Set(keys)
+      payload = props.selected.filter(
+        row => !removedKeys.has(getRowKey.value(row))
+      )
+    }
 
     emit('update:selected', payload)
   }

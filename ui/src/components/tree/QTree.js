@@ -1152,11 +1152,12 @@ export default /*#__PURE__*/ createComponent({
 
       if (shouldEmit) target = [...target]
 
-      target = state
-        ? [...target, ...keys].filter(
-            (key, index, self) => self.indexOf(key) === index
-          )
-        : target.filter(k => !keys.includes(k))
+      if (state) {
+        target = [...new Set([...target, ...keys])]
+      } else {
+        const removedKeys = new Set(keys)
+        target = target.filter(k => !removedKeys.has(k))
+      }
 
       if (shouldEmit) {
         emit('update:ticked', target)
