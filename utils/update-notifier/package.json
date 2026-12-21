@@ -35,10 +35,10 @@
     "prepublishOnly": "pnpm test"
   },
   "dependencies": {
-    "ci-info": "^4.4.0"
+    "ci-info": "^4.5.0"
   },
   "devDependencies": {
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">= 20"

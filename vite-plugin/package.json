@@ -62,14 +62,14 @@
     "prepublishOnly": "pnpm test"
   },
   "devDependencies": {
-    "@vitest/browser-playwright": "^5.1.0",
-    "@vue/test-utils": "^2.5.1",
-    "playwright": "^1.65.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "playwright": "^1.66.1",
     "pug": "^3.0.4",
     "quasar": "workspace:*",
     "vite": "~8.4.4",
-    "vitest": "^5.1.0",
-    "vue": "^3.5.45"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   },
   "peerDependencies": {
     "@vitejs/plugin-vue": "^6.0.5",

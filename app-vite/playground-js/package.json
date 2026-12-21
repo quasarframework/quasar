@@ -12,8 +12,8 @@
   "dependencies": {
     "@quasar/extras": "workspace:*",
     "quasar": "workspace:*",
-    "vue": "^3.5.45",
-    "vue-router": "^5.4.0"
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@quasar/app-vite": "workspace:*",
