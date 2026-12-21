@@ -525,6 +525,98 @@ describe('[QTabs API]', () => {
       expect(verticalStyle.overflowX).toBe('hidden')
     })
 
+    // a QDialog opening with its default "scale" transition shrinks the tabs'
+    // client rects (down to nothing on its first frame) but not the layout
+    // size of the container they are compared with (#18611)
+    test.each(['scale(0.25)', 'scale(0)'])(
+      'turns scrollable when mounted under a %s ancestor',
+      async transform => {
+        const scaledParent = document.createElement('div')
+        scaledParent.style.transform = transform
+        document.body.append(scaledParent)
+
+        const wrapper = mount(QTabs, {
+          props: { modelValue: 'one' },
+          attrs: { style: 'width: 200px' },
+          slots: {
+            default: () => threeTabList.map(tabProps => h(QTab, tabProps))
+          },
+          attachTo: scaledParent
+        })
+
+        await waitForContainerMeasurement()
+
+        expect(wrapper.classes()).toContain('q-tabs--scrollable')
+
+        wrapper.unmount()
+        scaledParent.remove()
+      }
+    )
+
+    test.each(['scale(0.25)', 'scale(0)'])(
+      'stays justified under a %s ancestor when the tabs exactly fill the container',
+      async transform => {
+        // 443px split among five tabs gives fractional widths whose rounded
+        // sum exceeds the container by two pixels (#18532)
+        const scaledParent = document.createElement('div')
+        scaledParent.style.transform = transform
+        document.body.append(scaledParent)
+
+        const wrapper = mount(QTabs, {
+          props: { modelValue: 'one' },
+          attrs: { style: 'width: 443px' },
+          slots: {
+            default: () =>
+              ['one', 'two', 'three', 'four', 'five'].map(name =>
+                h(QTab, { name, label: 'Tab' })
+              )
+          },
+          attachTo: scaledParent
+        })
+
+        await waitForContainerMeasurement()
+
+        expect(wrapper.classes()).toContain('q-tabs--not-scrollable')
+        expect(getContent(wrapper).classes()).toContain(
+          'q-tabs__content--align-justify'
+        )
+
+        wrapper.unmount()
+        scaledParent.remove()
+      }
+    )
+
+    test('leaves a hidden tab out of the measure under a scale(0) ancestor', async () => {
+      // a child without a layout box still has a computed width, which must
+      // not count towards the content size
+      const scaledParent = document.createElement('div')
+      scaledParent.style.transform = 'scale(0)'
+      document.body.append(scaledParent)
+
+      const wrapper = mount(QTabs, {
+        props: { modelValue: 'one' },
+        attrs: { style: 'width: 200px' },
+        slots: {
+          default: () => [
+            h(QTab, { name: 'one', label: 'One' }),
+            h(QTab, {
+              name: 'hidden',
+              label: 'Hidden',
+              style: 'display: none; width: 300px'
+            })
+          ]
+        },
+        attachTo: scaledParent
+      })
+
+      await waitForContainerMeasurement()
+
+      expect(wrapper.classes()).toContain('q-tabs--not-scrollable')
+
+      wrapper.unmount()
+      scaledParent.remove()
+    })
+
     test('stays justified when the tabs exactly fill the container', async () => {
       // 440px split among three tabs gives fractional widths whose rounded
       // sum exceeds the container by a pixel (#18532)
