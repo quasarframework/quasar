@@ -80,7 +80,9 @@ columns: [
     // some custom data or want a specific way to compare two rows
     // --> note that there is an alternative "sort" method (above) if you don't
     // want to handle (by yourself) rows with null/undefined as value
-    rawSort: (a, b, rowA, rowB) => parseInt(a, 10) - parseInt(b, 10),
+    // (this example treats such values as 0)
+    rawSort: (a, b, rowA, rowB) =>
+      (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0),
     // has the same return value as the alternative "sort" method above
 
     // (optional) override 'column-sort-order' prop;
