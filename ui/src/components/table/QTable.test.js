@@ -2154,6 +2154,36 @@ describe('[QTable API]', () => {
 
         expect(slotScope).toStrictEqual(bodyCommonScopeShape)
       })
+
+      test('scope.selected setter passes the event to @selection (#18630)', () => {
+        const slotScopes = []
+        const wrapper = mountTable(
+          { selection: 'multiple', selected: [] },
+          {
+            slots: {
+              'body-selection': scope => {
+                slotScopes.push(scope)
+                return 'some-slot-content'
+              }
+            }
+          }
+        )
+
+        const scope = slotScopes[1]
+        const evt = new MouseEvent('click', { shiftKey: true })
+        Object.getOwnPropertyDescriptor(scope, 'selected').set.call(
+          scope,
+          true,
+          evt
+        )
+
+        expect(wrapper.emitted('selection')).toStrictEqual([
+          [{ rows: [scope.row], added: true, keys: [scope.key], evt }]
+        ])
+        expect(wrapper.emitted('update:selected')).toStrictEqual([
+          [[scope.row]]
+        ])
+      })
     })
 
     describe('[(slot)header-selection]', () => {
