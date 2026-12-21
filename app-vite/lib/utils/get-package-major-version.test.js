@@ -33,9 +33,21 @@ writeFileSync(
   JSON.stringify({ name: 'fake-dep', version: '3.4.5' })
 )
 
+// two-digit-dep@12.0.1 installed in the fixture folder
+const twoDigitDepDir = join(hostDir, 'node_modules', 'two-digit-dep')
+mkdirSync(twoDigitDepDir, { recursive: true })
+writeFileSync(
+  join(twoDigitDepDir, 'package.json'),
+  JSON.stringify({ name: 'two-digit-dep', version: '12.0.1' })
+)
+
 describe('[get-package-major-version.js]', () => {
   test('extracts the major version of a fixture package', () => {
     expect(getPackageMajorVersion('fake-dep', hostDir)).toBe(3)
+  })
+
+  test('extracts a multi-digit major version', () => {
+    expect(getPackageMajorVersion('two-digit-dep', hostDir)).toBe(12)
   })
 
   test('extracts the major version of a real dependency', () => {

@@ -1,7 +1,7 @@
 import { getPackageJson } from './get-package-json.js'
 
 function getMajorVersion(version) {
-  const matches = version.match(/^(\d)\./)
+  const matches = version.match(/^(\d+)\./)
   return Number.parseInt(matches[1], 10)
 }
 

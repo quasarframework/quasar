@@ -14,6 +14,14 @@ import {
 
 const defaultAppId = 'org.capacitor.quasar.app'
 
+/**
+ * The Capacitor major to scaffold: the latest one that the running Node
+ * can drive (Capacitor v9 requires Node 24+).
+ */
+export function getScaffoldCapVersion(nodeVersion = process.versions.node) {
+  return Number.parseInt(nodeVersion, 10) >= 24 ? 9 : 8
+}
+
 const validateAppName = val => {
   if (!val) {
     return 'The app display name cannot be empty'
@@ -109,8 +117,16 @@ export async function addMode({ ctx, silent, target, appId, appName }) {
   const scope = {
     appName: answer.appName,
     appId: answer.appId,
-    nodePackager: nodePackager.name
+    nodePackager: nodePackager.name,
+    capVersion: getScaffoldCapVersion()
   }
+
+  const pkgPath = appPaths.resolve.capacitor('package.json')
+  fse.writeFileSync(
+    pkgPath,
+    renderTemplate(fse.readFileSync(pkgPath, 'utf8'), scope),
+    'utf8'
+  )
 
   const hasTypescript = await cacheProxy.getModule('hasTypescript')
   const format = hasTypescript ? 'ts' : 'js'

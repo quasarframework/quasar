@@ -11,8 +11,8 @@ const sslSkipVersion = {
   5: '^0.3.0',
   6: '^0.4.0',
   7: '^0.4.0',
-  8: '^0.4.0',
-  default: '^0.4.0'
+  // first release shipping a Swift package, which Capacitor v8+ iOS projects need
+  default: '^0.9.0'
 }
 
 export class CapacitorConfigFile {

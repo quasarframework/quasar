@@ -59,7 +59,7 @@ If Capacitor reports that CocoaPods is unavailable or Xcode cannot load a Pods c
 
 Devices can reserve space for status bars, rounded corners, camera cutouts, and home indicators. Quasar components such as QHeader, QFooter, QDialog, and Notify account for common safe-area cases, but test the app on multiple device shapes and orientations.
 
-On Android, Quasar uses the `--safe-area-inset-*` variables supplied by the [Capacitor 8 System Bars API](https://capacitorjs.com/docs/apis/system-bars) and falls back to the standard CSS environment variables. If your app handles Android safe areas itself, disable Quasar's automatic component padding:
+On Android, Quasar uses the `--safe-area-inset-*` variables supplied by the [Capacitor System Bars API](https://capacitorjs.com/docs/apis/system-bars) (Capacitor v8, or v9 with `insetsHandling: 'css'`) and falls back to the standard CSS environment variables. If your app handles Android safe areas itself, disable Quasar's automatic component padding:
 
 ```js /quasar.config file
 framework: {
