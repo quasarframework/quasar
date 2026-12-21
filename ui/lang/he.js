@@ -21,8 +21,8 @@ export default {
     range: 'טווח',
     noValue: 'אין ערך',
     resize: 'שינוי גודל',
-    expand: label => (label ? `"${label}" הרחב את` : 'לְהַרְחִיב'),
-    collapse: label => (label ? `"${label}" כווץ` : 'הִתמוֹטְטוּת')
+    expand: label => (label ? `הרחב את "${label}"` : 'הרחב'),
+    collapse: label => (label ? `כווץ את "${label}"` : 'כווץ')
   },
   date: {
     days: 'ראשון_שני_שלישי_רביעי_חמישי_שישי_שבת'.split('_'),

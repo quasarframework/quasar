@@ -20,8 +20,8 @@ export default {
     range: 'Område',
     noValue: 'Ingen verdi',
     resize: 'Endre størrelse',
-    expand: label => (label ? `Utvid "${label}"` : 'Utvide'),
-    collapse: label => (label ? `Skjul "${label}"` : 'Kollapse')
+    expand: label => (label ? `Utvid "${label}"` : 'Utvid'),
+    collapse: label => (label ? `Skjul "${label}"` : 'Skjul')
   },
   date: {
     days: 'Søndag_Mandag_Tirsdag_Onsdag_Torsdag_Fredag_Lørdag'.split('_'),

@@ -31,7 +31,7 @@ export default {
     noValue: 'Мән жоқ',
     resize: 'Өлшемін өзгерту',
     expand: label => (label ? `"${label}" кеңейту` : 'Кеңейту'),
-    collapse: label => (label ? `"${label}" жию` : 'Жыйрату')
+    collapse: label => (label ? `"${label}" жию` : 'Жию')
   },
   date: {
     days: 'Жексенбі_Дүйсенбі_Сейсенбі_Сәрсенбі_Бейсенбі_Жұма_Сенбі'.split('_'),

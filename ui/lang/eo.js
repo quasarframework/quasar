@@ -21,7 +21,7 @@ export default {
     noValue: 'Neniu valoro',
     resize: 'Regrandigi',
     expand: label => (label ? `Vastigi "${label}"` : 'Vastigi'),
-    collapse: label => (label ? `Kolapsi "${label}"` : 'Kolapso')
+    collapse: label => (label ? `Kolapsi "${label}"` : 'Kolapsi')
   },
   date: {
     days: 'Dimanĉo_Lundo_Mardo_Merkredo_Ĵaŭdo_Vendredo_Sabato'.split('_'),

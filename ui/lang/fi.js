@@ -20,8 +20,8 @@ export default {
     range: 'Vaihteluväli',
     noValue: 'Ei arvoa',
     resize: 'Muuta kokoa',
-    expand: label => (label ? `Laajenna "${label}"` : 'Laajentaa'),
-    collapse: label => (label ? `Tiivistä "${label}"` : 'Romahdus')
+    expand: label => (label ? `Laajenna "${label}"` : 'Laajenna'),
+    collapse: label => (label ? `Tiivistä "${label}"` : 'Tiivistä')
   },
   date: {
     days: 'sunnuntai_maanantai_tiistai_keskiviikko_torstai_perjantai_lauantai'.split(

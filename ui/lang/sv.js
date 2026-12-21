@@ -20,8 +20,8 @@ export default {
     range: 'Intervall',
     noValue: 'Inget värde',
     resize: 'Ändra storlek',
-    expand: label => (label ? `Utöka "${label}"` : 'Bygga ut'),
-    collapse: label => (label ? `Komprimera "${label}"` : 'Kollaps')
+    expand: label => (label ? `Utöka "${label}"` : 'Utöka'),
+    collapse: label => (label ? `Komprimera "${label}"` : 'Komprimera')
   },
   date: {
     days: 'Söndag_Måndag_Tisdag_Onsdag_Torsdag_Fredag_Lördag'.split('_'),

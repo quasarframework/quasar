@@ -21,7 +21,7 @@ export default {
     noValue: 'Kein Wert',
     resize: 'Größe ändern',
     expand: label => (label ? `Erweitern Sie "${label}"` : 'Erweitern'),
-    collapse: label => (label ? `"${label}" minimieren` : 'Zusammenbruch')
+    collapse: label => (label ? `"${label}" minimieren` : 'Minimieren')
   },
   date: {
     days: 'Sonntag_Montag_Dienstag_Mittwoch_Donnerstag_Freitag_Samstag'.split(

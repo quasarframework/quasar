@@ -21,7 +21,7 @@ export default {
     noValue: 'Không có giá trị',
     resize: 'Thay đổi kích thước',
     expand: label => (label ? `Mở rộng "${label}"` : 'Mở rộng'),
-    collapse: label => (label ? `Thu gọn "${label}"` : 'Sụp đổ')
+    collapse: label => (label ? `Thu gọn "${label}"` : 'Thu gọn')
   },
   date: {
     days: 'Chủ Nhật_Thứ Hai_Thứ Ba_Thứ Tư_Thứ Năm_Thứ Sáu_Thứ Bảy'.split('_'),

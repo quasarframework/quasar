@@ -20,8 +20,8 @@ export default {
     range: 'পরিসর',
     noValue: 'কোনো মান নেই',
     resize: 'আকার পরিবর্তন করুন',
-    expand: label => (label ? `"${label}" প্রসারিত করুন` : 'বিস্তৃত করা'),
-    collapse: label => (label ? `"${label}" সঙ্কুচিত করুন` : 'সঙ্কুচিত')
+    expand: label => (label ? `"${label}" প্রসারিত করুন` : 'প্রসারিত করুন'),
+    collapse: label => (label ? `"${label}" সঙ্কুচিত করুন` : 'সঙ্কুচিত করুন')
   },
   date: {
     days: 'রবিবার_সোমবার_মঙ্গলবার_বুধবার_বৃহস্পতিবার_শুক্রবার_শনিবার'.split('_'),

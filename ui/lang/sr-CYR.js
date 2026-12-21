@@ -21,7 +21,7 @@ export default {
     noValue: 'Без вредности',
     resize: 'Промени величину',
     expand: label => (label ? `Прошири "${label}"` : 'Проширити'),
-    collapse: label => (label ? `Скупи "${label}"` : 'Колапс')
+    collapse: label => (label ? `Скупи "${label}"` : 'Скупити')
   },
   date: {
     days: 'Недеља_Понедељак_Уторак_Среда_Четвртак_Петак_Субота'.split('_'),

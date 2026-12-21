@@ -21,8 +21,8 @@ export default {
     range: 'النطاق',
     noValue: 'بدون قيمة',
     resize: 'تغيير الحجم',
-    expand: label => (label ? `"${label}" توسيع` : 'وسعت'),
-    collapse: label => (label ? `"${label}" تصغير` : 'انهيار')
+    expand: label => (label ? `توسيع "${label}"` : 'توسيع'),
+    collapse: label => (label ? `تصغير "${label}"` : 'تصغير')
   },
   date: {
     days: 'الأحد_الإثنين_الثلاثاء_الأربعاء_الخميس_الجمعة_السبت'.split('_'),

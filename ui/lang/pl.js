@@ -20,8 +20,8 @@ export default {
     range: 'Zakres',
     noValue: 'Brak wartości',
     resize: 'Zmień rozmiar',
-    expand: label => (label ? `Rozwiń "${label}"` : 'Zwiększać'),
-    collapse: label => (label ? `Zwiń "${label}"` : 'Upadek')
+    expand: label => (label ? `Rozwiń "${label}"` : 'Rozwiń'),
+    collapse: label => (label ? `Zwiń "${label}"` : 'Zwiń')
   },
   date: {
     days: 'Niedziela_Poniedziałek_Wtorek_Środa_Czwartek_Piątek_Sobota'.split(

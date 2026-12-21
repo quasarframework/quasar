@@ -21,7 +21,7 @@ export default {
     noValue: 'Bez vrijednosti',
     resize: 'Promijeni veličinu',
     expand: label => (label ? `Proširi "${label}"` : 'Proširiti'),
-    collapse: label => (label ? `Sažmi "${label}"` : 'Kolaps')
+    collapse: label => (label ? `Sažmi "${label}"` : 'Sažeti')
   },
   date: {
     days: 'Nedjelja_Ponedjeljak_Utorak_Srijeda_Četvrtak_Petak_Subota'.split(

@@ -22,7 +22,7 @@ export default {
     noValue: 'بێ بەها',
     resize: 'گۆڕینی قەبارە',
     expand: label => (label ? `"${label}" فراوانکردنی` : 'فراوانکردن'),
-    collapse: label => (label ? `"${label}" داخستنی` : 'شکست هێنان')
+    collapse: label => (label ? `"${label}" داخستنی` : 'داخستن')
   },
   date: {
     days: 'یەک شەممە_دووشەممە_سێ شەممە_چوار شەممە_پێنج شەممە_هەینی_شەممە'.split(

@@ -21,7 +21,7 @@ export default {
     noValue: 'Kwakwidi bukata',
     resize: 'Gréisst änneren',
     expand: label => (label ? `"${label}" erweideren` : 'Erweideren'),
-    collapse: label => (label ? `"${label}" zesummeklappen` : 'Zesummebroch')
+    collapse: label => (label ? `"${label}" zesummeklappen` : 'Zesummeklappen')
   },
   date: {
     days: 'Sonndeg_Méindeg_Dënschdeg_Mëttwoch_Donneschdeg_Freideg_Samschdeg'.split(

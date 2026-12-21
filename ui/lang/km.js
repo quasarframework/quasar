@@ -21,7 +21,7 @@ export default {
     noValue: 'គ្មានតម្លៃ',
     resize: 'ប្តូរទំហំ',
     expand: label => (label ? `ពង្រីក "${label}"` : 'ពង្រីក'),
-    collapse: label => (label ? `បង្រួម "${label}"` : 'ដួលរលំ')
+    collapse: label => (label ? `បង្រួម "${label}"` : 'បង្រួម')
   },
   date: {
     days: 'អាទិត្យ_ចន្ទ_អង្គារ_ពុធ_ព្រហស្បតិ៍_សុក្រ_សៅរ៍'.split('_'),

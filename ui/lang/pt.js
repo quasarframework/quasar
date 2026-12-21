@@ -21,7 +21,7 @@ export default {
     noValue: 'Sem valor',
     resize: 'Redimensionar',
     expand: label => (label ? `Expandir "${label}"` : 'Expandir'),
-    collapse: label => (label ? `Recolher "${label}"` : 'Colapso')
+    collapse: label => (label ? `Recolher "${label}"` : 'Recolher')
   },
   date: {
     days: 'Domingo_Segunda-feira_Terça-feira_Quarta-feira_Quinta-feira_Sexta-feira_Sábado'.split(

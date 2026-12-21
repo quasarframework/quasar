@@ -20,8 +20,8 @@ export default {
     range: 'Εύρος',
     noValue: 'Καμία τιμή',
     resize: 'Αλλαγή μεγέθους',
-    expand: label => (label ? `Επέκταση "${label}"` : 'Επεκτείνουν'),
-    collapse: label => (label ? `Σύμπτυξη "${label}"` : 'Κατάρρευση')
+    expand: label => (label ? `Επέκταση "${label}"` : 'Επέκταση'),
+    collapse: label => (label ? `Σύμπτυξη "${label}"` : 'Σύμπτυξη')
   },
   date: {
     days: 'Κυριακή_Δευτέρα_Τρίτη_Τετάρτη_Πέμπτη_Παρασκευή_Σάββατο'.split('_'),

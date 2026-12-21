@@ -20,8 +20,8 @@ export default {
     range: 'Rozsah',
     noValue: 'Bez hodnoty',
     resize: 'Změnit velikost',
-    expand: label => (label ? `Rozbalit "${label}"` : 'Rozšířit'),
-    collapse: label => (label ? `Sbalit "${label}"` : 'Kolaps')
+    expand: label => (label ? `Rozbalit "${label}"` : 'Rozbalit'),
+    collapse: label => (label ? `Sbalit "${label}"` : 'Sbalit')
   },
   date: {
     days: 'Neděle_Pondělí_Úterý_Středa_Čtvrtek_Pátek_Sobota'.split('_'),

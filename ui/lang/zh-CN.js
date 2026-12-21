@@ -20,8 +20,8 @@ export default {
     range: '范围',
     noValue: '无值',
     resize: '调整大小',
-    expand: label => (label ? `展开"${label}"` : '扩张'),
-    collapse: label => (label ? `折叠"${label}"` : '坍塌')
+    expand: label => (label ? `展开"${label}"` : '展开'),
+    collapse: label => (label ? `折叠"${label}"` : '折叠')
   },
   date: {
     days: '星期日_星期一_星期二_星期三_星期四_星期五_星期六'.split('_'),

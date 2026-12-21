@@ -20,8 +20,8 @@ export default {
     range: 'Tartomány',
     noValue: 'Nincs érték',
     resize: 'Átméretezés',
-    expand: label => (label ? `A "${label}" kiterjesztése` : 'Kiterjed'),
-    collapse: label => (label ? `A "${label}" összecsukása` : 'Összeomlás')
+    expand: label => (label ? `A "${label}" kiterjesztése` : 'Kiterjesztés'),
+    collapse: label => (label ? `A "${label}" összecsukása` : 'Összecsukás')
   },
   date: {
     days: 'Vasárnap_Hétfő_Kedd_Szerda_Csütörtök_Péntek_Szombat'.split('_'),

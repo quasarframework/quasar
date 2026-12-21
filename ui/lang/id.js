@@ -20,8 +20,8 @@ export default {
     range: 'Rentang',
     noValue: 'Tidak ada nilai',
     resize: 'Ubah ukuran',
-    expand: label => (label ? `Perluas "${label}"` : 'Mengembangkan'),
-    collapse: label => (label ? `Ciutkan "${label}"` : 'Jatuh')
+    expand: label => (label ? `Perluas "${label}"` : 'Perluas'),
+    collapse: label => (label ? `Ciutkan "${label}"` : 'Ciutkan')
   },
   date: {
     days: "Minggu_Senin_Selasa_Rabu_Kamis_Jum'at_Sabtu".split('_'),

@@ -21,7 +21,7 @@ export default {
     noValue: 'Tiada nilai',
     resize: 'Ubah saiz',
     expand: label => (label ? `Kembangkan "${label}"` : 'Kembangkan'),
-    collapse: label => (label ? `Runtuhkan "${label}"` : 'Runtuh')
+    collapse: label => (label ? `Runtuhkan "${label}"` : 'Runtuhkan')
   },
   date: {
     days: 'Ahad_Isnin_Selasa_Rabu_Khamis_Jumaat_Sabtu'.split('_'),

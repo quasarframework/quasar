@@ -21,7 +21,7 @@ export default {
     noValue: 'Dəyər yoxdur',
     resize: 'Ölçüsünü dəyiş',
     expand: label => (label ? `"${label}" genişləndirin` : 'Genişləndirin'),
-    collapse: label => (label ? `"${label}" yığcamlaşdırın` : 'Yıxılma')
+    collapse: label => (label ? `"${label}" yığcamlaşdırın` : 'Yığcamlaşdırın')
   },
   date: {
     days: 'Bazar_Bazar ertəsi_Çərşənbə axşamı_Çərşənbə_Cümə axşamı_Cümə_Şənbə'.split(

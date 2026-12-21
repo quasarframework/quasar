@@ -30,8 +30,8 @@ export default {
     range: 'Диапазон',
     noValue: 'Нет значения',
     resize: 'Изменить размер',
-    expand: label => (label ? `Расширьте "${label}"` : 'Расширять'),
-    collapse: label => (label ? `Свернуть "${label}"` : 'Крах')
+    expand: label => (label ? `Развернуть "${label}"` : 'Развернуть'),
+    collapse: label => (label ? `Свернуть "${label}"` : 'Свернуть')
   },
   date: {
     days: 'Воскресенье_Понедельник_Вторник_Среда_Четверг_Пятница_Суббота'.split(

@@ -20,8 +20,8 @@ export default {
     range: 'Bil',
     noValue: 'Ekkert gildi',
     resize: 'Breyta stærð',
-    expand: label => (label ? `Stækka "${label}"` : 'Stækkaðu'),
-    collapse: label => (label ? `Draga saman "${label}"` : 'Hrun')
+    expand: label => (label ? `Stækka "${label}"` : 'Stækka'),
+    collapse: label => (label ? `Draga saman "${label}"` : 'Draga saman')
   },
   date: {
     days: 'Sunnudagur_Mánudagur_Þriðjudagur_Miðvikudagur_Fimmtudagur_Föstudagur_Laugardagur'.split(
