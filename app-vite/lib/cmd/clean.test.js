@@ -1,11 +1,13 @@
 import { execFile } from 'node:child_process'
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -73,8 +75,26 @@ function seedArtifacts() {
 
 beforeEach(seedArtifacts)
 
+const outsideDir = realpathSync(
+  mkdtempSync(join(tmpdir(), 'app-vite-cmd-clean-outside-'))
+)
+
+// swaps the seeded /dist for a symlink; the next seedArtifacts()
+// needs the real folder back
+async function withSymlinkedDist(linkTarget, fn) {
+  rmSync(distDir, { recursive: true, force: true })
+  symlinkSync(linkTarget, distDir)
+
+  try {
+    await fn()
+  } finally {
+    rmSync(distDir, { recursive: true, force: true })
+  }
+}
+
 afterAll(() => {
   rmSync(appDir, { recursive: true, force: true })
+  rmSync(outsideDir, { recursive: true, force: true })
 })
 
 describe('[clean.js]', () => {
@@ -142,5 +162,53 @@ describe('[clean.js]', () => {
     expect(existsSync(qconfTempFile)).toBe(false)
     expect(existsSync(entryDir)).toBe(true)
     expect(existsSync(join(distDir, 'spa/index.html'))).toBe(true)
+  })
+
+  test('a /dist symlinked outside of the project is left untouched', async () => {
+    const outsideFile = join(outsideDir, 'keep.txt')
+    writeFileSync(outsideFile, '')
+
+    await withSymlinkedDist(outsideDir, async () => {
+      const { code, output } = await runQuasar(['clean'], appDir)
+
+      expect(code, output).toBe(1)
+      expect(output).toContain('Did not clean the /dist folder')
+      expect(output).not.toContain('Cleaned /dist folder')
+      expect(existsSync(outsideFile)).toBe(true)
+
+      // the other steps still run
+      expect(existsSync(entryDir)).toBe(false)
+      expect(existsSync(cacheRootDir)).toBe(false)
+      expect(existsSync(qconfTempFile)).toBe(false)
+    })
+  })
+
+  test('a /dist symlinked to the project folder itself is left untouched', async () => {
+    await withSymlinkedDist(appDir, async () => {
+      const { code, output } = await runQuasar(['clean', '--dist'], appDir)
+
+      expect(code, output).toBe(1)
+      expect(output).toContain('Did not clean the /dist folder')
+      expect(existsSync(join(appDir, 'quasar.config.js'))).toBe(true)
+    })
+  })
+
+  test('a /dist symlinked inside the project gets emptied through the link', async () => {
+    const realDistDir = join(appDir, 'real-dist')
+    mkdirSync(realDistDir)
+    writeFileSync(join(realDistDir, 'index.html'), '')
+
+    try {
+      await withSymlinkedDist(realDistDir, async () => {
+        const { code, output } = await runQuasar(['clean', '--dist'], appDir)
+
+        expect(code, output).toBe(0)
+        expect(output).toContain('Cleaned /dist folder')
+        expect(readdirSync(realDistDir)).toHaveLength(0)
+        expect(lstatSync(distDir).isSymbolicLink()).toBe(true)
+      })
+    } finally {
+      rmSync(realDistDir, { recursive: true, force: true })
+    }
   })
 })

@@ -294,6 +294,8 @@ quasar clean
 # requires "quasar prepare" to be called again
 ```
 
+A `/dist` symlink that resolves outside of the project folder is left untouched.
+
 ## New
 
 Generates Components, Pages, Layouts, Pinia Store.

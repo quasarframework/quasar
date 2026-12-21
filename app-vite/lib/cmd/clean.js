@@ -1,5 +1,5 @@
 import { getArgv } from '../utils/get-argv.js'
-import { log } from '../utils/logger.js'
+import { log, warn } from '../utils/logger.js'
 
 const argv = getArgv({
   entry: { type: 'boolean', short: 'e', default: false },
@@ -35,6 +35,7 @@ if (argv.help) {
 
 import fse from 'fs-extra'
 import { getCtx } from '../utils/get-ctx.js'
+import { getBuildArtifactsCleanTarget } from '../utils/remove-build-artifacts.js'
 
 const { appPaths } = getCtx()
 
@@ -61,8 +62,26 @@ if (cleanAll || argv.cache) {
 if (cleanAll || argv.dist) {
   // we empty the dist folder
   // (will not work if build > distDir was changed outside of it)
-  fse.emptyDirSync(appPaths.resolve.app('dist'))
-  log('Cleaned /dist folder')
+  let distDir
+
+  try {
+    // quasar.config is not loaded here, so a /dist symlinked to
+    // some place outside of the project is never followed
+    distDir = getBuildArtifactsCleanTarget({
+      targetDir: 'dist',
+      projectDir: appPaths.appDir
+    }).effectiveTarget
+  } catch {
+    warn(
+      'Did not clean the /dist folder, as it does not resolve to a folder inside the project. Empty it manually if that is intended.'
+    )
+    process.exitCode = 1
+  }
+
+  if (distDir !== void 0) {
+    fse.emptyDirSync(distDir)
+    log('Cleaned /dist folder')
+  }
 }
 
 if (cleanAll || argv.qconf) {
