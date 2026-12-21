@@ -165,30 +165,20 @@ describe('[tableSort API]', () => {
         ).toStrictEqual([{ age: 33 }, { age: 10 }, { age: 2 }])
       })
 
-      test('keeps null and undefined values at the top when ascending', () => {
-        const rows = [{ age: 10 }, { age: null }, { age: 2 }, {}]
+      test('keeps null and undefined values in input order at the top when ascending', () => {
+        const missing = [{ age: null, id: 1 }, {}, { age: null, id: 2 }]
+        const rows = [{ age: 10 }, ...missing, { age: 2 }]
         const result = sortRows({ rows, sortBy: 'age' })
 
-        expect(
-          result
-            .slice(0, 2)
-            .map(row => row.age)
-            .sort()
-        ).toStrictEqual([null, void 0].sort())
-        expect(result.slice(2)).toStrictEqual([{ age: 2 }, { age: 10 }])
+        expect(result).toStrictEqual([...missing, { age: 2 }, { age: 10 }])
       })
 
-      test('keeps null and undefined values at the bottom when descending', () => {
-        const rows = [{ age: 10 }, { age: null }, { age: 2 }, {}]
+      test('keeps null and undefined values in input order at the bottom when descending', () => {
+        const missing = [{ age: null, id: 1 }, {}, { age: null, id: 2 }]
+        const rows = [{ age: 10 }, ...missing, { age: 2 }]
         const result = sortRows({ rows, sortBy: 'age', descending: true })
 
-        expect(result.slice(0, 2)).toStrictEqual([{ age: 10 }, { age: 2 }])
-        expect(
-          result
-            .slice(2)
-            .map(row => row.age)
-            .sort()
-        ).toStrictEqual([null, void 0].sort())
+        expect(result).toStrictEqual([{ age: 10 }, { age: 2 }, ...missing])
       })
 
       test('supports a function as the column field', () => {
