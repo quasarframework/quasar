@@ -456,6 +456,18 @@ describe('[uploaderCore API]', () => {
         expect(createObjectURL).not.toHaveBeenCalled()
       })
 
+      test('opens no file picker after it goes away', () => {
+        mountCore()
+        const { pickFiles } = wrapper.vm
+        const click = vi.spyOn(HTMLInputElement.prototype, 'click')
+
+        wrapper.unmount()
+        wrapper = void 0
+
+        expect(() => pickFiles()).not.toThrow()
+        expect(click).not.toHaveBeenCalled()
+      })
+
       test('stops accepting files once the plugin reports an upload', async () => {
         const isUploading = ref(false)
         mountCore({ plugin: { isUploading } })

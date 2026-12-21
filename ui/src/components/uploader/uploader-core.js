@@ -310,7 +310,8 @@ export function getRenderer(getPlugin, expose) {
   function getFileInput() {
     return (
       inputRef.value ||
-      rootRef.value.getElementsByClassName('q-uploader__input')[0]
+      // both refs are null once unmounted (a late pickFiles() call)
+      rootRef.value?.getElementsByClassName('q-uploader__input')[0]
     )
   }
 
