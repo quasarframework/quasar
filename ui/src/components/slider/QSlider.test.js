@@ -1284,60 +1284,42 @@ describe('[QSlider API]', () => {
       expect(wrapper.emitted('update:modelValue').at(-1)).toStrictEqual([55])
     })
 
-    test('arrow keys follow the visual direction when reversed', async () => {
-      const wrapper = mountSlider({ reverse: true })
-      const trackContainer = getTrackContainer(wrapper)
+    // rightStep: what ArrowRight adds (ArrowLeft the opposite);
+    // upStep: what ArrowUp adds (ArrowDown the opposite, PageUp/PageDown x10)
+    describe.each([
+      ['horizontal', {}, false, 1, 1],
+      ['horizontal + reverse', { reverse: true }, false, -1, 1],
+      ['horizontal + RTL', {}, true, -1, 1],
+      ['horizontal + reverse + RTL', { reverse: true }, true, 1, 1],
+      ['vertical', { vertical: true }, false, 1, -1],
+      ['vertical + reverse', { vertical: true, reverse: true }, false, 1, 1],
+      ['vertical + RTL', { vertical: true }, true, 1, -1]
+    ])('key directions: %s', (_label, props, rtl, rightStep, upStep) => {
+      test.each([
+        ['ArrowLeft', 37, -rightStep],
+        ['ArrowRight', 39, rightStep],
+        ['ArrowUp', 38, upStep],
+        ['ArrowDown', 40, -upStep],
+        ['PageUp', 33, 10 * upStep],
+        ['PageDown', 34, -10 * upStep]
+      ])('%s', async (_, keyCode, step) => {
+        const wrapper = mountSlider(props)
+        const trackContainer = getTrackContainer(wrapper)
+        const { modelValue } = wrapper.props()
 
-      // ArrowRight moves the thumb right, which now means a lower value
-      await trackContainer.trigger('focus')
-      await trackContainer.trigger('keydown', { keyCode: 39 })
+        wrapper.vm.$q.lang.rtl = rtl
 
-      expect(wrapper.emitted('update:modelValue')[0]).toStrictEqual([49])
-    })
+        try {
+          await trackContainer.trigger('focus')
+          await trackContainer.trigger('keydown', { keyCode })
 
-    test('arrow keys follow the visual direction when vertical', async () => {
-      const wrapper = mountSlider({ vertical: true })
-      const trackContainer = getTrackContainer(wrapper)
-
-      // ArrowDown moves the thumb down the track: a higher value
-      await trackContainer.trigger('focus')
-      await trackContainer.trigger('keydown', { keyCode: 40 })
-      expect(wrapper.emitted('update:modelValue')[0]).toStrictEqual([51])
-
-      // ...and ArrowUp a lower one
-      await trackContainer.trigger('keydown', { keyCode: 38 })
-      await trackContainer.trigger('keydown', { keyCode: 38 })
-      expect(wrapper.emitted('update:modelValue').at(-1)).toStrictEqual([49])
-    })
-
-    test('RTL mirrors ArrowLeft/ArrowRight only, not ArrowUp/ArrowDown or PageUp/PageDown', async () => {
-      const wrapper = mountSlider()
-      const trackContainer = getTrackContainer(wrapper)
-      const lastValue = () => wrapper.emitted('update:modelValue').at(-1)
-
-      wrapper.vm.$q.lang.rtl = true
-
-      try {
-        await trackContainer.trigger('focus')
-
-        // ArrowLeft moves the thumb left: a higher value in RTL
-        await trackContainer.trigger('keydown', { keyCode: 37 })
-        expect(lastValue()).toStrictEqual([51])
-
-        // ArrowUp and PageUp still increase the value...
-        await trackContainer.trigger('keydown', { keyCode: 38 })
-        expect(lastValue()).toStrictEqual([52])
-        await trackContainer.trigger('keydown', { keyCode: 33 })
-        expect(lastValue()).toStrictEqual([62])
-
-        // ...and ArrowDown and PageDown still decrease it
-        await trackContainer.trigger('keydown', { keyCode: 40 })
-        expect(lastValue()).toStrictEqual([61])
-        await trackContainer.trigger('keydown', { keyCode: 34 })
-        expect(lastValue()).toStrictEqual([51])
-      } finally {
-        wrapper.vm.$q.lang.rtl = false
-      }
+          expect(wrapper.emitted('update:modelValue')).toStrictEqual([
+            [modelValue + step]
+          ])
+        } finally {
+          wrapper.vm.$q.lang.rtl = false
+        }
+      })
     })
 
     test('Home/End are never direction-reversed and respect the inner limits', async () => {

@@ -1689,59 +1689,40 @@ describe('[QRange API]', () => {
       ])
     })
 
-    test('arrow keys follow the visual direction when reversed', async () => {
-      const wrapper = mountRange({ reverse: true })
+    // rightStep: what ArrowRight adds (ArrowLeft the opposite);
+    // upStep: what ArrowUp adds (ArrowDown the opposite, PageUp/PageDown x10)
+    describe.each([
+      ['horizontal', {}, false, 1, 1],
+      ['horizontal + reverse', { reverse: true }, false, -1, 1],
+      ['horizontal + RTL', {}, true, -1, 1],
+      ['horizontal + reverse + RTL', { reverse: true }, true, 1, 1],
+      ['vertical', { vertical: true }, false, 1, -1],
+      ['vertical + reverse', { vertical: true, reverse: true }, false, 1, 1],
+      ['vertical + RTL', { vertical: true }, true, 1, -1]
+    ])('key directions: %s', (_label, props, rtl, rightStep, upStep) => {
+      test.each([
+        ['ArrowLeft', 37, -rightStep],
+        ['ArrowRight', 39, rightStep],
+        ['ArrowUp', 38, upStep],
+        ['ArrowDown', 40, -upStep],
+        ['PageUp', 33, 10 * upStep],
+        ['PageDown', 34, -10 * upStep]
+      ])('%s', async (_, keyCode, step) => {
+        const wrapper = mountRange(props)
+        const { min, max } = wrapper.props('modelValue')
 
-      // ArrowRight moves the thumb right, which now means a lower value
-      await focusAndPress(getMinThumb(wrapper), 39)
+        wrapper.vm.$q.lang.rtl = rtl
 
-      expect(wrapper.emitted('update:modelValue')[0]).toStrictEqual([
-        { min: 19, max: 60 }
-      ])
-    })
+        try {
+          await focusAndPress(getMinThumb(wrapper), keyCode)
 
-    test('arrow keys follow the visual direction when vertical', async () => {
-      const wrapper = mountRange({ vertical: true })
-
-      // ArrowDown moves the thumb down the track: a higher value
-      await focusAndPress(getMinThumb(wrapper), 40)
-      expect(wrapper.emitted('update:modelValue')[0]).toStrictEqual([
-        { min: 21, max: 60 }
-      ])
-
-      // ...and ArrowUp a lower one
-      await focusAndPress(getMinThumb(wrapper), 38)
-      await focusAndPress(getMinThumb(wrapper), 38)
-      expect(wrapper.emitted('update:modelValue').at(-1)).toStrictEqual([
-        { min: 19, max: 60 }
-      ])
-    })
-
-    test('RTL mirrors ArrowLeft/ArrowRight only, not ArrowUp/ArrowDown or PageUp/PageDown', async () => {
-      const wrapper = mountRange()
-      const lastMin = () => wrapper.emitted('update:modelValue').at(-1)[0].min
-
-      wrapper.vm.$q.lang.rtl = true
-
-      try {
-        // ArrowLeft moves the thumb left: a higher value in RTL
-        await focusAndPress(getMinThumb(wrapper), 37)
-        expect(lastMin()).toBe(21)
-
-        // ArrowUp and PageUp still increase the value...
-        await focusAndPress(getMinThumb(wrapper), 38)
-        expect(lastMin()).toBe(22)
-        await focusAndPress(getMinThumb(wrapper), 33)
-        expect(lastMin()).toBe(32)
-
-        // ...and ArrowDown and PageDown still decrease it
-        await focusAndPress(getMinThumb(wrapper), 40)
-        expect(lastMin()).toBe(31)
-        await focusAndPress(getMinThumb(wrapper), 34)
-        expect(lastMin()).toBe(21)
-      } finally {
-        wrapper.vm.$q.lang.rtl = false
-      }
+          expect(wrapper.emitted('update:modelValue')).toStrictEqual([
+            [{ min: min + step, max }]
+          ])
+        } finally {
+          wrapper.vm.$q.lang.rtl = false
+        }
+      })
     })
 
     test('Home/End are never direction-reversed', async () => {
