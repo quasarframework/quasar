@@ -23,19 +23,16 @@ function clean(link) {
  * byteOrderMark  - (BOM) Example: '\uFEFF'
  *                  https://en.wikipedia.org/wiki/Byte_order_mark
  *
- * encoding       - Performs a TextEncoder.encode() over the rawData; TextEncoder
- *                  only produces UTF-8 (whatever the name given), so it cannot
- *                  output a legacy charset such as 'windows-1252'
- *                  https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder
+ * encoding       - Deprecated, has no effect: the browser always writes
+ *                  String data as UTF-8 (pair it with a byteOrderMark
+ *                  for the apps that need the hint, like Excel)
  */
 export default function exportFile(fileName, rawData, opts = {}) {
-  const { mimeType, byteOrderMark, encoding } =
+  const { mimeType, byteOrderMark } =
     typeof opts === 'string' ? { mimeType: opts } : opts
 
-  const data =
-    encoding !== void 0 ? new TextEncoder(encoding).encode([rawData]) : rawData
-
-  const blobData = byteOrderMark !== void 0 ? [byteOrderMark, data] : [data]
+  const blobData =
+    byteOrderMark !== void 0 ? [byteOrderMark, rawData] : [rawData]
   const blob = new Blob(blobData, {
     type: mimeType || 'application/octet-stream'
   })

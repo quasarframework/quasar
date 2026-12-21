@@ -94,10 +94,9 @@ The `opts` parameter is optional and can be a String (mimeType) or an Object wit
   (BOM) Example: '\uFEFF'
   [https://en.wikipedia.org/wiki/Byte_order_mark](https://en.wikipedia.org/wiki/Byte_order_mark)
 
-- **encoding** (optional)
+- **encoding** (deprecated)
 
-  Performs a TextEncoder.encode() over the rawData. TextEncoder only produces UTF-8 (whatever encoding name is given), so this cannot output a legacy charset such as 'windows-1252'. For a CSV file that Excel opens with the right characters, use a UTF-8 byte order mark instead (see the example below).
-  [https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder](https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder)
+  Has no effect. The browser always writes String data as UTF-8, so a legacy charset such as 'windows-1252' cannot be produced. For a CSV file that Excel reads correctly, supply a UTF-8 byte order mark.
 
 Examples:
 

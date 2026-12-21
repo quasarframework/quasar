@@ -44,7 +44,7 @@ afterEach(() => {
 })
 
 function getBlob() {
-  return createObjectURL.mock.calls[0][0]
+  return createObjectURL.mock.calls.at(-1)[0]
 }
 
 function getObjectUrl() {
@@ -120,14 +120,33 @@ describe('[exportFile API]', () => {
         expect(getBlob().size).toBe(3)
       })
 
-      test('encodes the raw data when an encoding is supplied', async () => {
+      test('writes String data as UTF-8, whatever the deprecated encoding', async () => {
+        const getBytes = async () => [
+          ...new Uint8Array(await getBlob().arrayBuffer())
+        ]
+
+        exportFile('my-file.txt', 'héllo')
+        const bytes = await getBytes()
+
+        // the accented char takes 2 bytes
+        expect(bytes).toStrictEqual([...new TextEncoder().encode('héllo')])
+
         exportFile('my-file.txt', 'héllo', { encoding: 'windows-1252' })
+        await expect(getBytes()).resolves.toStrictEqual(bytes)
+      })
 
-        const blob = getBlob()
+      test('leaves binary data untouched when the deprecated encoding is supplied', async () => {
+        const rawData = new Uint8Array([0, 255, 128, 10])
 
-        // TextEncoder always emits UTF-8, so the accented char takes 2 bytes
-        expect(blob.size).toBe(6)
-        await expect(blob.text()).resolves.toBe('héllo')
+        exportFile('my-file.bin', rawData.buffer, { encoding: 'utf8' })
+        expect([
+          ...new Uint8Array(await getBlob().arrayBuffer())
+        ]).toStrictEqual([...rawData])
+
+        exportFile('my-file.bin', new Blob([rawData]), { encoding: 'utf8' })
+        expect([
+          ...new Uint8Array(await getBlob().arrayBuffer())
+        ]).toStrictEqual([...rawData])
       })
 
       test('accepts a Blob as raw data', async () => {

@@ -26,6 +26,7 @@ export * from "./utils/run-sequential-promises";
 interface ExportFileOpts {
   mimeType?: string;
   byteOrderMark?: string | Uint8Array;
+  /** @deprecated has no effect: String data is always written as UTF-8 */
   encoding?: string;
 }
 
