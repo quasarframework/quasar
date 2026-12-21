@@ -1310,6 +1310,36 @@ describe('[QSlider API]', () => {
       expect(wrapper.emitted('update:modelValue').at(-1)).toStrictEqual([49])
     })
 
+    test('RTL mirrors ArrowLeft/ArrowRight only, not ArrowUp/ArrowDown or PageUp/PageDown', async () => {
+      const wrapper = mountSlider()
+      const trackContainer = getTrackContainer(wrapper)
+      const lastValue = () => wrapper.emitted('update:modelValue').at(-1)
+
+      wrapper.vm.$q.lang.rtl = true
+
+      try {
+        await trackContainer.trigger('focus')
+
+        // ArrowLeft moves the thumb left: a higher value in RTL
+        await trackContainer.trigger('keydown', { keyCode: 37 })
+        expect(lastValue()).toStrictEqual([51])
+
+        // ArrowUp and PageUp still increase the value...
+        await trackContainer.trigger('keydown', { keyCode: 38 })
+        expect(lastValue()).toStrictEqual([52])
+        await trackContainer.trigger('keydown', { keyCode: 33 })
+        expect(lastValue()).toStrictEqual([62])
+
+        // ...and ArrowDown and PageDown still decrease it
+        await trackContainer.trigger('keydown', { keyCode: 40 })
+        expect(lastValue()).toStrictEqual([61])
+        await trackContainer.trigger('keydown', { keyCode: 34 })
+        expect(lastValue()).toStrictEqual([51])
+      } finally {
+        wrapper.vm.$q.lang.rtl = false
+      }
+    })
+
     test('Home/End are never direction-reversed and respect the inner limits', async () => {
       const wrapper = mountSlider({ reverse: true, innerMin: 10, innerMax: 80 })
       const trackContainer = getTrackContainer(wrapper)

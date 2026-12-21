@@ -1717,6 +1717,33 @@ describe('[QRange API]', () => {
       ])
     })
 
+    test('RTL mirrors ArrowLeft/ArrowRight only, not ArrowUp/ArrowDown or PageUp/PageDown', async () => {
+      const wrapper = mountRange()
+      const lastMin = () => wrapper.emitted('update:modelValue').at(-1)[0].min
+
+      wrapper.vm.$q.lang.rtl = true
+
+      try {
+        // ArrowLeft moves the thumb left: a higher value in RTL
+        await focusAndPress(getMinThumb(wrapper), 37)
+        expect(lastMin()).toBe(21)
+
+        // ArrowUp and PageUp still increase the value...
+        await focusAndPress(getMinThumb(wrapper), 38)
+        expect(lastMin()).toBe(22)
+        await focusAndPress(getMinThumb(wrapper), 33)
+        expect(lastMin()).toBe(32)
+
+        // ...and ArrowDown and PageDown still decrease it
+        await focusAndPress(getMinThumb(wrapper), 40)
+        expect(lastMin()).toBe(31)
+        await focusAndPress(getMinThumb(wrapper), 34)
+        expect(lastMin()).toBe(21)
+      } finally {
+        wrapper.vm.$q.lang.rtl = false
+      }
+    })
+
     test('Home/End are never direction-reversed', async () => {
       const wrapper = mountRange({ reverse: true })
 
