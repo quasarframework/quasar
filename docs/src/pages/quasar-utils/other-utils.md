@@ -96,8 +96,7 @@ The `opts` parameter is optional and can be a String (mimeType) or an Object wit
 
 - **encoding** (optional)
 
-  Performs a TextEncoder.encode() over the rawData;
-  Example: 'windows-1252' (ANSI, a subset of ISO-8859-1)
+  Performs a TextEncoder.encode() over the rawData. TextEncoder only produces UTF-8 (whatever encoding name is given), so this cannot output a legacy charset such as 'windows-1252'. For a CSV file that Excel opens with the right characters, use a UTF-8 byte order mark instead (see the example below).
   [https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder](https://developer.mozilla.org/en-US/docs/Web/API/TextEncoder)
 
 Examples:
@@ -118,9 +117,10 @@ if (status) {
 ```js
 import { exportFile } from 'quasar'
 
+// the UTF-8 byte order mark tells Excel how to read the accented characters
 const status = exportFile('file.csv', 'éà; ça; 12\nà@€; çï; 13', {
-  encoding: 'windows-1252',
-  mimeType: 'text/csv;charset=windows-1252;'
+  byteOrderMark: '\uFEFF',
+  mimeType: 'text/csv;charset=utf-8'
 })
 
 if (status) {
