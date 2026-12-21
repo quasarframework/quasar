@@ -466,10 +466,17 @@ function getISOWeekDate(weekYear, week, isoDay) {
 }
 
 export function extractDate(str, mask, dateLocale) {
-  const d = __splitDate(str, mask, dateLocale)
+  const exact = {}
+  const d = __splitDate(str, mask, dateLocale, void 0, void 0, exact)
 
   if (d.dateHash === null) {
     return new Date(Number.NaN)
+  }
+
+  // a timestamp already is the instant; its local parts cannot tell the
+  // two passes of a repeated hour apart, nor carry a sub-minute UTC offset
+  if (exact.date !== void 0) {
+    return exact.date
   }
 
   const parts = [
@@ -487,7 +494,15 @@ export function extractDate(str, mask, dateLocale) {
     : new Date(Date.UTC(...parts) + d.timezoneOffset * MILLISECONDS_IN_MINUTE)
 }
 
-export function __splitDate(str, mask, dateLocale, calendar, defaultModel) {
+// "exact" (optional) receives the Date of an X/x timestamp
+export function __splitDate(
+  str,
+  mask,
+  dateLocale,
+  calendar,
+  defaultModel,
+  exact
+) {
   const date = {
     year: null,
     month: null,
@@ -535,7 +550,8 @@ export function __splitDate(str, mask, dateLocale, calendar, defaultModel) {
     date.minute = d.getMinutes()
     date.second = d.getSeconds()
     date.millisecond = d.getMilliseconds()
-    date.timezoneOffset = d.getTimezoneOffset()
+
+    if (exact !== void 0) exact.date = d
   } else {
     if (map.YYYY !== void 0) {
       date.year = Number.parseInt(match[map.YYYY], 10)

@@ -59,7 +59,9 @@ function mockDateInTimezone(timeZone) {
     }
 
     #local() {
-      return new RealDate(this.getTime() - this.getTimezoneOffset() * 60_000)
+      return new RealDate(
+        this.getTime() - getTimezoneOffset(this.getTime()) * 60_000
+      )
     }
 
     #setLocal({ day, minute }) {
@@ -77,8 +79,9 @@ function mockDateInTimezone(timeZone) {
       )
     }
 
+    // engines report whole minutes, even for a sub-minute UTC offset
     getTimezoneOffset() {
-      return getTimezoneOffset(this.getTime())
+      return Math.trunc(getTimezoneOffset(this.getTime()))
     }
 
     getFullYear() {
@@ -260,7 +263,10 @@ describe('[date API]', () => {
         ['Europe/Podgorica', '2026-10-25T00:30:00.000Z'],
         ['Europe/Podgorica', '2026-10-25T01:30:00.000Z'],
         ['America/New_York', '2026-11-01T05:30:00.000Z'],
-        ['America/New_York', '2026-11-01T06:30:00.000Z']
+        ['America/New_York', '2026-11-01T06:30:00.000Z'],
+        // sub-minute UTC offsets
+        ['Africa/Monrovia', '1971-06-01T00:00:00.000Z'],
+        ['Europe/Paris', '1900-01-01T00:00:00.000Z']
       ])(
         'keeps the exact time of a timestamp in %s (%s)',
         (timezone, value) => {
@@ -1148,6 +1154,16 @@ describe('[date API]', () => {
         expect(result.dateHash).toBeNull()
         expect(result.timeHash).toBeNull()
         expect(result[field]).toBeNull()
+      })
+
+      test.each([
+        ['1792891800', 'X'],
+        ['1792891800000', 'x']
+      ])('reads no timezone offset from a %s timestamp', (value, mask) => {
+        const result = __splitDate(value, mask)
+
+        expect(result.dateHash).not.toBeNull()
+        expect(result.timezoneOffset).toBeNull()
       })
 
       test.each(['Z', 'ZZ'])(
