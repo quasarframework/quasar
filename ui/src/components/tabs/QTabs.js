@@ -243,29 +243,33 @@ export default /*#__PURE__*/ createComponent({
       // so it is never treated as scrollable.
       //
       // Client rects include the ancestors' CSS transforms while the
-      // container size is a layout size, so the sum is converted back to
-      // layout pixels with the content's own rect-to-layout ratio. Otherwise
-      // a QTabs mounted inside a scaling ancestor (a QDialog opening with its
-      // default "scale" transition) measures its tabs too small and never
-      // turns scrollable, as nothing measures again once the transition ends
-      // (#18611). When the ancestor is scaled down to nothing there is no
-      // ratio to use, so the computed (layout, subpixel) sizes are summed
-      // instead, skipping children that have no layout box.
+      // container size is a layout size, so the sum is converted to layout
+      // pixels with the content's own layout-to-rect ratio. QTabs measures
+      // on mount only, so a transform in effect at that moment (a QDialog
+      // opening with its "scale" transition) would otherwise stick (#18611).
+      // An ancestor scaled down to nothing leaves no ratio to use: the
+      // computed sizes (layout pixels, still subpixel) are summed instead.
       const content = contentRef.value,
-        layoutProp = props.vertical === true ? 'offsetHeight' : 'offsetWidth',
         contentRectSize = content.getBoundingClientRect()[sizeProp.value],
-        rectToLayout =
-          contentRectSize > 0 ? content[layoutProp] / contentRectSize : 0,
+        ratio =
+          contentRectSize > 0
+            ? content[
+                props.vertical === true ? 'offsetHeight' : 'offsetWidth'
+              ] / contentRectSize
+            : 0,
+        getSize =
+          ratio > 0
+            ? el => el.getBoundingClientRect()[sizeProp.value] * ratio
+            : el =>
+                // display: none keeps a computed size but has no box
+                el.getClientRects().length === 0
+                  ? 0
+                  : Number.parseFloat(getComputedStyle(el)[sizeProp.value]) ||
+                    0,
         size = domSize[sizeProp.value],
         scrollSize = Array.prototype.reduce.call(
           content.children,
-          (acc, el) =>
-            acc +
-            (rectToLayout > 0
-              ? el.getBoundingClientRect()[sizeProp.value] * rectToLayout
-              : el.getClientRects().length === 0 // no layout box (display: none)
-                ? 0
-                : Number.parseFloat(getComputedStyle(el)[sizeProp.value]) || 0),
+          (acc, el) => acc + getSize(el),
           0
         ),
         scroll = size > 0 && scrollSize - size > 1 // no tab -> size is 0 in Chrome
