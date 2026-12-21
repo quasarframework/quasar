@@ -19,7 +19,11 @@ export function getPackagePath(pkgName, dir) {
   }
 
   try {
-    return resolvePathSync(pkgName, { url: dir })
+    // the trailing slash makes the lookup start in the folder itself; without
+    // it, the folder counts as a file and its parent's packages win
+    return resolvePathSync(pkgName, {
+      url: dir.endsWith('/') ? dir : `${dir}/`
+    })
   } catch {
     /* Do nothing, let the next method try as well */
   }

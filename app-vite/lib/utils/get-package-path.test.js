@@ -52,7 +52,21 @@ installFakePackage(
   { 'index.js': '', 'data.json': '{ "hello": "world" }\n' }
 )
 
+// a nested folder holding another version of a package its parent also has
+const nestedDir = join(hostDir, 'nested-app')
+
+installFakePackage(nestedDir, 'fake-dep', {
+  name: 'fake-dep',
+  version: '9.0.0'
+})
+
 describe('[get-package-path.js]', () => {
+  test('prefers the given folder over its parent folders', () => {
+    expect(getPackagePath('fake-dep/package.json', nestedDir)).toBe(
+      join(nestedDir, 'node_modules', 'fake-dep', 'package.json')
+    )
+  })
+
   test('resolves a package installed in the given folder', () => {
     const path = getPackagePath('kolorist', appViteDir)
     expect(path).toBeTypeOf('string')
