@@ -43,6 +43,18 @@ _The schedule may change based on unforeseen and/or out of the ordinary circumst
 
 - 🚧 (WIP) Gradually add more automated tests to Quasar UI. **We're searching for contributors**, get in touch with the team on our [Discord server](https://chat.quasar.dev/) if you're willing to help!
 
+### Q4 2026
+
+- ✌️ (DONE) Critical CSS path for SSR & SSG dev modes (avoids FOUC on development)
+- ✌️ (DONE) Quasar MCP server for AI Agents
+- ✌️ (DONE) IconGenie v7: own Capacitor implementation replacing @capacitor/assets, revised Cordova/PWA/BEX/SPA/Capacitor asset sets, dark splash + monochrome layer, 2026 iPhone launch images, percentage padding, bitmap ICO small, entries. Breaking: Cordova platform floors, dropped src-capacitor/assets output, all-PNG ICO gone
+
+### Q1 2027
+
+- Plans for Quasar v3. We will need your input on some of the decisions that we will be taking for the new major version.
+
+## Archive
+
 ### Q3 2026
 
 - ✌️ (DONE) Release of a new major version of `@quasar/app-vite` (v3): [Announcement](https://github.com/quasarframework/quasar/discussions/18295)
@@ -57,18 +69,6 @@ _The schedule may change based on unforeseen and/or out of the ordinary circumst
 - ✌️ (DONE) Input handling keyed on device capability instead of user agent: hardware keyboards on tablets, hover on hybrid devices, focus and hover feedback per interaction ([v2.28.0](https://github.com/quasarframework/quasar/releases/tag/quasar-v2.28.0))
 - ✌️ (DONE) JSX/TSX support in `@quasar/app-vite` with fully typed Quasar components ([@quasar/app-vite v3.8.0](https://github.com/quasarframework/quasar/releases/tag/@quasar/app-vite-v3.8.0))
 - ✌️ (DONE) `@quasar/extras`: Roboto as a variable font split by script, woff2-only web fonts ([v2.1.0](https://github.com/quasarframework/quasar/releases/tag/@quasar/extras-v2.1.0))
-
-### Q4 2026
-
-- ✌️ (DONE) Critical CSS path for SSR & SSG dev modes (avoids FOUC on development)
-- ✌️ (DONE) Quasar MCP server for AI Agents
-- ✌️ (DONE) IconGenie v7: own Capacitor implementation replacing @capacitor/assets, revised Cordova/PWA/BEX/SPA/Capacitor asset sets, dark splash + monochrome layer, 2026 iPhone launch images, percentage padding, bitmap ICO small, entries. Breaking: Cordova platform floors, dropped src-capacitor/assets output, all-PNG ICO gone
-
-### Q1 2027
-
-- Plans for Quasar v3. We will need your input on some of the decisions that we will be taking for the new major version.
-
-## Archive
 
 ### Q2 2026
 
