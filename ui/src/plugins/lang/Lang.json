@@ -217,6 +217,20 @@
                 "['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']"
               ]
             },
+            "monthsPersian": {
+              "type": "Array",
+              "desc": "Optional Jalali month names, starting with Farvardin; QDate displays them only when its calendar is 'persian', while months/monthsShort always name the Gregorian months",
+              "examples": [
+                "['Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand']"
+              ]
+            },
+            "monthsShortPersian": {
+              "type": "Array",
+              "desc": "Optional short Jalali month names, starting with Farvardin; QDate displays them only when its calendar is 'persian'",
+              "examples": [
+                "['Far', 'Ord', 'Kho', 'Tir', 'Mor', 'Sha', 'Meh', 'Aba', 'Aza', 'Dey', 'Bah', 'Esf']"
+              ]
+            },
             "firstDayOfWeek": {
               "type": "Number",
               "desc": "0-6, 0 - Sunday, 1 Monday, ...",
@@ -979,6 +993,20 @@
                   "required": true,
                   "examples": [
                     "['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']"
+                  ]
+                },
+                "monthsPersian": {
+                  "type": "Array",
+                  "desc": "Optional Jalali month names, starting with Farvardin; QDate displays them only when its calendar is 'persian', while months/monthsShort always name the Gregorian months",
+                  "examples": [
+                    "['Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand']"
+                  ]
+                },
+                "monthsShortPersian": {
+                  "type": "Array",
+                  "desc": "Optional short Jalali month names, starting with Farvardin; QDate displays them only when its calendar is 'persian'",
+                  "examples": [
+                    "['Far', 'Ord', 'Kho', 'Tir', 'Mor', 'Sha', 'Meh', 'Aba', 'Aza', 'Dey', 'Bah', 'Esf']"
                   ]
                 },
                 "firstDayOfWeek": {

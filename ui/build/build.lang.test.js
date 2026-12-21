@@ -7,12 +7,14 @@ describe('language-pack string validation', () => {
   test('calls date.headerTitle with its documented arguments', () => {
     let receivedDate
     let receivedModel
+    const receivedCalendars = []
 
     validateStringValues('test.js', {
       date: {
-        headerTitle(date, model) {
+        headerTitle(date, model, calendar) {
           receivedDate = date
           receivedModel = model
+          receivedCalendars.push(calendar)
           return `${model.year}-${model.month}-${model.day}`
         }
       }
@@ -20,6 +22,7 @@ describe('language-pack string validation', () => {
 
     expect(receivedDate).toBeInstanceOf(Date)
     expect(receivedModel).toEqual({ year: 2000, month: 1, day: 1 })
+    expect(receivedCalendars).toStrictEqual(['gregorian', 'persian'])
   })
 
   test('rejects a formatter that throws', () => {

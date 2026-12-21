@@ -286,6 +286,52 @@ describe('[QDate API]', () => {
           Lang.set(langEn)
         }
       })
+
+      test('the fa-IR pack names Gregorian months in Persian', async () => {
+        Lang.set(langFa)
+
+        try {
+          // 5 January 2026: ژانویه is January, فروردین (the first
+          // Jalali month) would name a different day entirely
+          const wrapper = mountDate({ modelValue: '2026/01/05' })
+
+          expect(getTitle(wrapper).text()).toBe('دوشنبه، ۵ ژانویه')
+          expect(getNavButton(wrapper, 'month').text()).toBe('ژانویه')
+          expect(getSubtitle(wrapper).text()).toBe('۲۰۲۶')
+
+          wrapper.vm.setView('Months')
+          await nextTick()
+          expect(wrapper.findAll('.q-date__months-item .q-btn')[0].text()).toBe(
+            'ژانویه'
+          )
+        } finally {
+          Lang.set(langEn)
+        }
+      })
+
+      test('the fa-IR pack names Jalali months on the persian calendar', async () => {
+        Lang.set(langFa)
+
+        try {
+          // 1 Farvardin 1404, a Friday
+          const wrapper = mountDate({
+            modelValue: '1404/01/01',
+            calendar: 'persian'
+          })
+
+          expect(getTitle(wrapper).text()).toBe('جمعه، ۱ فروردین')
+          expect(getNavButton(wrapper, 'month').text()).toBe('فروردین')
+          expect(getSubtitle(wrapper).text()).toBe('۱۴۰۴')
+
+          wrapper.vm.setView('Months')
+          await nextTick()
+          expect(wrapper.findAll('.q-date__months-item .q-btn')[0].text()).toBe(
+            'فروردین'
+          )
+        } finally {
+          Lang.set(langEn)
+        }
+      })
     })
 
     describe('[(prop)calendar]', () => {

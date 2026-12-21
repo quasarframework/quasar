@@ -130,6 +130,11 @@ export interface QuasarLanguage {
     daysShort: QuasarLanguageDayTuple;
     months: QuasarLanguageMonthTuple;
     monthsShort: QuasarLanguageMonthTuple;
+    // Jalali month names, displayed by QDate only when its calendar
+    // is "persian"; months/monthsShort always name the Gregorian
+    // months. Optional: only packs that need them declare them.
+    monthsPersian?: QuasarLanguageMonthTuple;
+    monthsShortPersian?: QuasarLanguageMonthTuple;
     firstDayOfWeek: number;
     format24h: boolean;
     pluralDay: string;
@@ -146,7 +151,8 @@ export interface QuasarLanguage {
     now?: string;
     headerTitle?: (
       date: Date,
-      model: { year: number; month: number; day: number }
+      model: { year: number; month: number; day: number },
+      calendar?: "gregorian" | "persian"
     ) => string;
   };
   table: StringDictionary<QuasarLanguageTableLabel> & {

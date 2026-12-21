@@ -264,6 +264,8 @@ A pack may also define a root-level `formatNumber` function (v2.31+) that render
 {{ $q.lang.formatNumber?.('2026') ?? '2026' }}
 ```
 
+A pack may also define optional `date.monthsPersian` and `date.monthsShortPersian` lists with the Jalali month names (Farvardin first), as the `fa` and `fa-IR` packs do. `date.months` and `date.monthsShort` always name the Gregorian months; QDate displays the Jalali lists only when its `calendar` prop is `persian`.
+
 ## Detecting Locale
 
 There's also a method to determine user locale which is supplied by Quasar out of the box:

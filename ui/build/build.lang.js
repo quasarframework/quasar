@@ -10,7 +10,13 @@ import {
 
 // en-US is the canonical language-pack shape. These optional paths are
 // supported by runtime/types even though en-US does not need to declare them.
-const optionalPaths = new Set(['rtl', 'formatNumber', 'date.headerTitle'])
+const optionalPaths = new Set([
+  'rtl',
+  'formatNumber',
+  'date.headerTitle',
+  'date.monthsPersian',
+  'date.monthsShortPersian'
+])
 
 // Keep old import paths working while advertising standards-compliant tags.
 // Remove these aliases in Quasar v3.
@@ -71,7 +77,8 @@ const stringProbes = {
 
 const pathProbes = {
   'date.headerTitle': [
-    [new Date(2000, 0, 1), { year: 2000, month: 1, day: 1 }]
+    [new Date(2000, 0, 1), { year: 2000, month: 1, day: 1 }, 'gregorian'],
+    [new Date(2000, 0, 1), { year: 2000, month: 1, day: 1 }, 'persian']
   ],
   formatNumber: [['0'], ['05'], ['1403']]
 }
@@ -187,9 +194,21 @@ function validateLanguageShape(file, lang, expectedPaths) {
     'date.days',
     'date.daysShort',
     'date.months',
-    'date.monthsShort'
+    'date.monthsShort',
+    'date.monthsPersian',
+    'date.monthsShortPersian'
   ]) {
-    validateStringArray(file, path, paths.get(path))
+    const value = paths.get(path)
+    // the Jalali lists are optional, but a pack that declares one
+    // must declare all twelve names
+    if (
+      path.includes('Persian') &&
+      value !== void 0 &&
+      (!Array.isArray(value) || value.length !== 12)
+    ) {
+      throw new Error(`${file}: ${path} must list 12 month names`)
+    }
+    validateStringArray(file, path, value)
   }
 
   validateStringValues(file, lang)
