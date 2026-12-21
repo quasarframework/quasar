@@ -224,6 +224,28 @@ describe('[date API]', () => {
         )
       })
 
+      test('reads a bracket without a closing pair as plain text', () => {
+        const d = new Date(2024, 1, 29)
+
+        for (const mask of [
+          'YYYY-MM-DD [',
+          '[ YYYY-MM-DD',
+          '[YYYY-MM-DD',
+          'YYYY [x] [ MM-DD',
+          'YYYY-MM-DD [[]'
+        ]) {
+          expect(
+            date.extractDate(date.formatDate(d, mask), mask)
+          ).toStrictEqual(d)
+        }
+      })
+
+      test('keeps reading a bracketed literal that follows punctuation', () => {
+        expect(
+          date.extractDate('2024 at 02, on [29]', 'YYYY [at] MM, [on] [[]DD]')
+        ).toStrictEqual(new Date(2024, 1, 29))
+      })
+
       test('parses a literal Z timezone as UTC', () => {
         expect(
           date.extractDate('2024-02-29 13:05 Z', 'YYYY-MM-DD HH:mm Z').getTime()
