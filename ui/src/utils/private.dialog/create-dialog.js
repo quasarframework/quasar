@@ -103,7 +103,11 @@ export function createDialog(
           return API
         },
         hide() {
-          applyState('hide')
+          // no-op once the dialog got dismissed (onHide released vm)
+          if (vm !== null) {
+            applyState('hide')
+          }
+
           return API
         },
         update(componentProps) {
