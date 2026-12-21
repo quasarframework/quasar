@@ -524,6 +524,74 @@ describe('[useMask API]', () => {
         expect(mask.hasMask.value).toBe(false)
       })
 
+      test('leaves the caret alone when the type stops supporting a mask before the next tick (#18614)', async () => {
+        const { mask, props, input } = createMask({
+          modelValue: '',
+          mask: '###'
+        })
+
+        input.focus()
+        input.value = '12'
+        input.setSelectionRange(2, 2)
+
+        const setSelectionRange = vi.spyOn(input, 'setSelectionRange')
+
+        // the type flips right before the edit (a focus handler, then a
+        // form filler's input event in the same run): the mask is still
+        // on while the edit is handled and gone by the time the caret is
+        // due, when QInput has re-rendered the control
+        props.type = 'number'
+        mask.updateMaskValue('12', false, 'insertText')
+        input.type = 'number'
+
+        await nextTick()
+        await nextTick()
+
+        expect(mask.hasMask.value).toBe(false)
+        expect(setSelectionRange).not.toHaveBeenCalled()
+      })
+
+      test.each([
+        ['changes', '####'],
+        ['is removed', void 0]
+      ])(
+        'ignores a mask that %s on a field type it does not apply to',
+        async (_, newMask) => {
+          const { mask, props, emit, emitValue } = createMask({
+            modelValue: 12,
+            type: 'number',
+            mask: '###'
+          })
+
+          props.mask = newMask
+          await nextTick()
+
+          expect(mask.hasMask.value).toBe(false)
+          expect(mask.innerValue.value).toBe(12)
+          expect(emit).not.toHaveBeenCalled()
+          expect(emitValue).not.toHaveBeenCalled()
+        }
+      )
+
+      test('treats a mask that becomes empty as a removed one', async () => {
+        const { mask, props, emit } = createMask({
+          modelValue: '123-45',
+          mask: '###-##',
+          unmaskedValue: true
+        })
+
+        expect(mask.innerValue.value).toBe('123-45')
+
+        props.mask = ''
+        await nextTick()
+
+        expect(mask.hasMask.value).toBe(false)
+        expect(emit).toHaveBeenCalledExactlyOnceWith(
+          'update:modelValue',
+          '12345'
+        )
+      })
+
       test('masks what gets typed in and reports it upwards', () => {
         const { mask, input, emitValue } = createMask({
           modelValue: '',

@@ -178,15 +178,13 @@ export default function useMask(
   watch(
     () => props.mask,
     v => {
-      if (v !== void 0) {
+      if (v !== void 0 && v.length !== 0 && getIsTypeText()) {
         updateMaskValue(innerValue.value, true)
-      } else {
-        // hasMask still describes the OLD state here; when it was set,
-        // innerValue may carry fill padding that holds no data
+      } else if (hasMask.value) {
+        // hasMask still describes the OLD state here; innerValue may
+        // carry fill padding that holds no data
         const val = unmaskValue(
-          hasMask.value
-            ? stripFillPadding(innerValue.value, innerValueDataLen)
-            : innerValue.value
+          stripFillPadding(innerValue.value, innerValueDataLen)
         )
         updateMaskInternals()
         if (props.modelValue !== val) emit('update:modelValue', val)
@@ -520,6 +518,10 @@ export default function useMask(
 
     if (inp !== null && document.activeElement === inp) {
       nextTick(() => {
+        // the mask may be gone by now (type switched to one without
+        // selection support, like "number", where setSelectionRange throws)
+        if (!hasMask.value) return
+
         if (rendersEmpty) {
           const cursor = props.reverseFillMask ? maskReplaced.length : 0
           inp.setSelectionRange(cursor, cursor, 'forward')
