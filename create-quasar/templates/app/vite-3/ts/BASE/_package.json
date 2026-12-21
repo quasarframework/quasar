@@ -40,7 +40,7 @@
     "eslint-plugin-vue": "^10.8.0",
     "globals": "^17.4.0",
     "@vue/eslint-config-typescript": "^14.7.0",
-    "vite-plugin-checker": "^0.14.5",
+    "vite-plugin-checker": "^1.1.0",
     "vue-eslint-parser": "^10.4.0",
     "@vue/eslint-config-prettier": "^10.2.0",
     "prettier": "^3.8.1",
@@ -63,6 +63,6 @@
     "vuejs"
   ],
   "engines": {
-    "node": ">= 26 || ^24 || ^22.12"
+    "node": ">= 26 || ^24 || ^22.22.0"
   }
 }
