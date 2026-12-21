@@ -1518,6 +1518,20 @@ describe('[QTree API]', () => {
           'banana'
         ])
       })
+
+      test('keeps each ticked key once, in the order it was first ticked', async () => {
+        const wrapper = mountTree({ tickStrategy: 'strict' })
+
+        wrapper.vm.setTicked(['bread', 'banana'], true)
+        wrapper.vm.setTicked(['banana', 'apple', 'apple', 'bread'], true)
+        await nextTick()
+
+        expect(wrapper.vm.getTickedNodes().map(node => node.id)).toStrictEqual([
+          'bread',
+          'banana',
+          'apple'
+        ])
+      })
     })
 
     describe('[(method)scrollTo]', () => {
