@@ -366,7 +366,7 @@ export default /*#__PURE__*/ createComponent({
           // if auto-close, then this click should
           // not close the menu
           avoidAutoClose = props.autoClose
-          innerRef.value.click()
+          innerRef.value?.click()
         }
 
         posEngine.track()
