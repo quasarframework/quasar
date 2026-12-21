@@ -241,9 +241,8 @@ type BuildPaths<
   ? never
   : {
       [K in keyof T]: IsObject<T[K]> extends true
-        ?
-            | `${ParentKey}${K & string}`
-            | `${ParentKey}${K & string}.${BuildPaths<T[K], "", [...Depth, 1]>}`
+        ? | `${ParentKey}${K & string}`
+          | `${ParentKey}${K & string}.${BuildPaths<T[K], "", [...Depth, 1]>}`
         : `${ParentKey}${K & string}`;
     }[keyof T];
 type DotNotation<

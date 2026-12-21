@@ -465,16 +465,12 @@ export class AppExtensionInstance {
 
     const hooks = api.__getHooks(this.#appExtJson)
 
-    if (hooks.renderFolders.length !== 0) {
-      for (const entry of hooks.renderFolders) {
-        await renderFolders(entry, this.#ctx, this.logger)
-      }
+    for (const entry of hooks.renderFolders) {
+      await renderFolders(entry, this.#ctx, this.logger)
     }
 
-    if (hooks.renderFiles.length !== 0) {
-      for (const entry of hooks.renderFiles) {
-        await renderFile(entry, this.#ctx, this.logger)
-      }
+    for (const entry of hooks.renderFiles) {
+      await renderFile(entry, this.#ctx, this.logger)
     }
 
     if (api.__getNodeModuleNeedsUpdate(this.#appExtJson)) {

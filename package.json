@@ -19,9 +19,9 @@
   "devDependencies": {
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "oxfmt": "0.77.0",
-    "oxlint": "1.92.0",
-    "oxlint-tsgolint": "^7.0.2006",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },

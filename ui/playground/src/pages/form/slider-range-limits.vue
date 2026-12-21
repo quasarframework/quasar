@@ -3,16 +3,12 @@
     <div class="q-pa-xl q-ma-xl">
       <div class="row items-center q-gutter-x-lg">
         <q-badge color="secondary">
-          ModelS: {{ modelS }} ({{ innerMin }} to {{ innerMax }}) / ({{
-            min
-          }}
+          ModelS: {{ modelS }} ({{ innerMin }} to {{ innerMax }}) / ({{ min }}
           to {{ max }})
         </q-badge>
 
         <q-badge color="secondary">
-          ModelR: {{ modelR }} ({{ innerMin }} to {{ innerMax }}) / ({{
-            min
-          }}
+          ModelR: {{ modelR }} ({{ innerMin }} to {{ innerMax }}) / ({{ min }}
           to {{ max }})
         </q-badge>
       </div>
