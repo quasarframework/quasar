@@ -136,8 +136,9 @@ describe('[QIcon API]', () => {
         props: { name: 'svguse:#my-symbol|0 0 32 32' }
       })
       expect(use.get('svg').attributes('viewBox')).toBe('0 0 32 32')
-      // the xlink:href namespaced attribute surfaces under its localName
-      expect(use.get('use').attributes('href')).toBe('#my-symbol')
+      // the reference the browser resolves, whichever of href and
+      // xlink:href carries it
+      expect(use.get('use').element.href.baseVal).toBe('#my-symbol')
     })
 
     test('resolves names through $q.iconMapFn', async () => {
