@@ -2168,17 +2168,14 @@ describe('[QMenu API]', () => {
       const isOpen = ref(false)
       const page = ref('home')
 
+      // leaves from a watcher, so the page deactivates after the
+      // menu has mounted (and shown) but before its content renders
       const PageLeaver = defineComponent({
         name: 'PageLeaver',
-        props: { isLeaving: Boolean },
-        emits: ['leave'],
-        setup(props, { emit }) {
-          watch(
-            () => props.isLeaving,
-            leaving => {
-              if (leaving) emit('leave')
-            }
-          )
+        setup() {
+          watch(isOpen, () => {
+            page.value = 'other'
+          })
 
           return () => null
         }
@@ -2186,24 +2183,15 @@ describe('[QMenu API]', () => {
 
       const HomePage = defineComponent({
         name: 'HomePage',
-        emits: ['leave'],
-        setup(_, { emit }) {
+        setup() {
           return () =>
             h('div', [
-              h('div', { class: 'my-anchor', tabindex: 0 }, [
-                h('span', 'Anchor'),
-                isOpen.value
-                  ? h(
-                      QMenu,
-                      { modelValue: true, autoClose: true, onClick },
-                      () => h('div', { class: 'my-content' }, 'Menu content')
-                    )
-                  : null
-              ]),
-              h(PageLeaver, {
-                isLeaving: isOpen.value,
-                onLeave: () => emit('leave')
-              })
+              isOpen.value
+                ? h(QMenu, { modelValue: true, autoClose: true, onClick }, () =>
+                    h('div', { class: 'my-content' }, 'Menu content')
+                  )
+                : null,
+              h(PageLeaver)
             ])
         }
       })
@@ -2214,13 +2202,7 @@ describe('[QMenu API]', () => {
           return () =>
             h(KeepAlive, null, {
               default: () =>
-                page.value === 'home'
-                  ? h(HomePage, {
-                      onLeave: () => {
-                        page.value = 'other'
-                      }
-                    })
-                  : h('div', 'Other page')
+                page.value === 'home' ? h(HomePage) : h('div', 'Other page')
             })
         }
       })
