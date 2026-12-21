@@ -79,7 +79,9 @@ export class QuasarModeBuilder extends AppBuilder {
   }
 
   async #buildIos() {
-    const buildType = this.quasarConf.metaConf.debugging ? 'debug' : 'release'
+    // Xcode configuration names are case sensitive; a miss silently falls back
+    // to the project default while Swift packages build as requested
+    const buildType = this.quasarConf.metaConf.debugging ? 'Debug' : 'Release'
     // the scheme (and workspace file) follow the Xcode project name,
     // which users may have renamed from the default "App"
     const scheme = this.quasarConf.capacitor.iosBuildScheme
