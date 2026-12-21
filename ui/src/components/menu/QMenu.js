@@ -361,12 +361,14 @@ export default /*#__PURE__*/ createComponent({
       })
 
       registerTransitionEnd(() => {
-        // required in order to avoid the "double-tap needed" issue
-        if ($q.platform.is.ios) {
+        // required in order to avoid the "double-tap needed" issue;
+        // the content is not rendered yet when a <keep-alive> page
+        // deactivation runs this ahead of time (#18635)
+        if ($q.platform.is.ios && innerRef.value !== null) {
           // if auto-close, then this click should
           // not close the menu
           avoidAutoClose = props.autoClose
-          innerRef.value?.click()
+          innerRef.value.click()
         }
 
         posEngine.track()

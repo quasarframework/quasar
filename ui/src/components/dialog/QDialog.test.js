@@ -9,7 +9,7 @@ import {
   vi
 } from 'vitest'
 
-import { KeepAlive, defineComponent, h } from 'vue'
+import { KeepAlive, defineComponent, h, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import QDialog from './QDialog.js'
@@ -1397,6 +1397,69 @@ describe('[QDialog API]', () => {
 
       expect(onHide).toHaveBeenCalledTimes(1)
       expect(getPortalEl()).toBe(null)
+    })
+
+    test('does not activate unrendered content when an iOS keep-alive page deactivates', async () => {
+      const originalIos = client.is.ios
+      client.is.ios = true
+      const errorHandler = vi.fn()
+      const onShow = vi.fn()
+      const isOpen = ref(false)
+      const page = ref('home')
+
+      // leaves from a watcher, so the page deactivates after the
+      // dialog has mounted (and shown) but before its content renders
+      const PageLeaver = defineComponent({
+        name: 'PageLeaver',
+        setup() {
+          watch(isOpen, () => {
+            page.value = 'other'
+          })
+
+          return () => null
+        }
+      })
+
+      const HomePage = defineComponent({
+        name: 'HomePage',
+        setup() {
+          return () =>
+            h('div', [
+              isOpen.value
+                ? h(QDialog, { modelValue: true, onShow }, () => 'content')
+                : null,
+              h(PageLeaver)
+            ])
+        }
+      })
+
+      const Host = defineComponent({
+        name: 'Host',
+        setup() {
+          return () =>
+            h(KeepAlive, null, {
+              default: () =>
+                page.value === 'home' ? h(HomePage) : h('div', 'Other page')
+            })
+        }
+      })
+
+      try {
+        wrapper = mount(Host, {
+          attachTo: document.body,
+          global: { config: { errorHandler } }
+        })
+
+        isOpen.value = true
+        await flushPromises()
+        await vi.runAllTimersAsync()
+
+        expect(page.value).toBe('other')
+        expect(errorHandler).not.toHaveBeenCalled()
+        expect(onShow).toHaveBeenCalledTimes(1)
+      } finally {
+        client.is.ios = originalIos
+      }
     })
   })
 })

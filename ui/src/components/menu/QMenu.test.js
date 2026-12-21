@@ -2164,6 +2164,7 @@ describe('[QMenu API]', () => {
       const originalIos = client.is.ios
       client.is.ios = true
       const errorHandler = vi.fn()
+      const onClick = vi.fn()
       const isOpen = ref(false)
       const page = ref('home')
 
@@ -2192,7 +2193,11 @@ describe('[QMenu API]', () => {
               h('div', { class: 'my-anchor', tabindex: 0 }, [
                 h('span', 'Anchor'),
                 isOpen.value
-                  ? h(QMenu, { modelValue: true }, () => 'Menu content')
+                  ? h(
+                      QMenu,
+                      { modelValue: true, autoClose: true, onClick },
+                      () => h('div', { class: 'my-content' }, 'Menu content')
+                    )
                   : null
               ]),
               h(PageLeaver, {
@@ -2232,6 +2237,16 @@ describe('[QMenu API]', () => {
 
         expect(page.value).toBe('other')
         expect(errorHandler).not.toHaveBeenCalled()
+
+        // the skipped synthetic click must not leave the menu
+        // ignoring the first real one
+        page.value = 'home'
+        await flushPromises()
+        await vi.runAllTimersAsync()
+
+        document.body.querySelector('.my-content').click()
+
+        expect(onClick).toHaveBeenCalledTimes(1)
       } finally {
         client.is.ios = originalIos
       }

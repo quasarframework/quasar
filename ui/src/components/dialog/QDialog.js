@@ -314,10 +314,14 @@ export default /*#__PURE__*/ createComponent({
             document.activeElement.scrollIntoView()
           }
 
-          // required in order to avoid the "double-tap needed" issue
-          avoidAutoClose = true
-          innerRef.value.click()
-          avoidAutoClose = false
+          // required in order to avoid the "double-tap needed" issue;
+          // the content is not rendered yet when a <keep-alive> page
+          // deactivation runs this ahead of time (#18635)
+          if (innerRef.value !== null) {
+            avoidAutoClose = true
+            innerRef.value.click()
+            avoidAutoClose = false
+          }
         }
 
         showPortal(true) // done showing portal
