@@ -63,6 +63,8 @@ export function createDialog(
     const el = createGlobalNode(false, 'dialog')
 
     const applyState = cmd => {
+      if (vm === null) return
+
       if (dialogRef.value?.[cmd] !== void 0) {
         dialogRef.value[cmd]()
         return
@@ -103,28 +105,23 @@ export function createDialog(
           return API
         },
         hide() {
-          // no-op once the dialog got dismissed (onHide released vm)
-          if (vm !== null) {
-            applyState('hide')
-          }
-
+          applyState('hide')
           return API
         },
         update(componentProps) {
-          if (vm !== null) {
-            if (isCustom) {
-              Object.assign(props, componentProps)
-            } else {
-              const { class: klass, style, ...cfg } = componentProps
+          if (vm === null) return API
 
-              if (klass !== void 0) cfg.cardClass = klass
-              if (style !== void 0) cfg.cardStyle = style
-              merge(props, cfg)
-            }
+          if (isCustom) {
+            Object.assign(props, componentProps)
+          } else {
+            const { class: klass, style, ...cfg } = componentProps
 
-            vm.$forceUpdate()
+            if (klass !== void 0) cfg.cardClass = klass
+            if (style !== void 0) cfg.cardStyle = style
+            merge(props, cfg)
           }
 
+          vm.$forceUpdate()
           return API
         }
       }

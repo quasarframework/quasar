@@ -108,6 +108,31 @@ describe('[createDialog API]', () => {
         expect(api.update({ title: 'Done' })).toBe(api)
         expect(hideSpy).toHaveBeenCalledTimes(1)
       })
+
+      test('skips the deferred show() when dismissed in the tick it got mounted', async () => {
+        const showSpy = vi.fn()
+        const hideSpy = vi.fn()
+        const unhandled = vi.fn(evt => evt.preventDefault())
+
+        window.addEventListener('unhandledrejection', unhandled)
+
+        try {
+          const api = createCustomDialog(defineLeaf(showSpy, hideSpy))
+
+          api.hide()
+          expect(hideSpy).toHaveBeenCalledTimes(1)
+
+          await nextTick()
+          await new Promise(resolve => {
+            setTimeout(resolve, 50)
+          })
+        } finally {
+          window.removeEventListener('unhandledrejection', unhandled)
+        }
+
+        expect(showSpy).not.toHaveBeenCalled()
+        expect(unhandled).not.toHaveBeenCalled()
+      })
     })
   })
 })
