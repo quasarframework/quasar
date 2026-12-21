@@ -66,20 +66,21 @@ columns: [
 
     // (optional) compare function if you have
     // some custom data or want a specific way to compare two rows
-    // Without a table "sort-method" or column "rawSort", QTable skips
-    // this function for null or undefined values. Those rows keep their
-    // relative order and come first when ascending and last when descending.
-    sort: (a, b, rowA, rowB) => a.localeCompare(b),
+    // --> note that rows with null/undefined as value will get auto sorted
+    // without calling this method (if you want to handle those as well, use "rawSort" instead);
+    // those rows keep their relative order
+    sort: (a, b, rowA, rowB) => parseInt(a, 10) - parseInt(b, 10),
     // function return value:
     //   * is less than 0 then sort a to an index lower than b, i.e. a comes first
     //   * is 0 then leave a and b unchanged with respect to each other, but sorted with respect to all different elements
     //   * is greater than 0 then sort b to an index lower than a, i.e. b comes first
 
     // (optional) requires Quasar v2.13+
-    // Use "rawSort" instead of "sort" to compare all values, including
-    // null and undefined. If both are set, "rawSort" takes precedence.
-    // This example treats missing dessert names as empty strings.
-    rawSort: (a, b, rowA, rowB) => (a ?? '').localeCompare(b ?? ''),
+    // compare function if you have
+    // some custom data or want a specific way to compare two rows
+    // --> note that there is an alternative "sort" method (above) if you don't
+    // want to handle (by yourself) rows with null/undefined as value
+    rawSort: (a, b, rowA, rowB) => parseInt(a, 10) - parseInt(b, 10),
     // has the same return value as the alternative "sort" method above
 
     // (optional) override 'column-sort-order' prop;
