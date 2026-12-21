@@ -467,6 +467,20 @@ describe('[date API]', () => {
         }
       )
 
+      test.each([
+        ['X', 0],
+        ['x', 0],
+        ['x', 999],
+        ['x', -1]
+      ])(
+        'round-trips a date next to the epoch through the %s mask (%s ms)',
+        (mask, time) => {
+          expect(
+            date.extractDate(date.formatDate(time, mask), mask).getTime()
+          ).toBe(time)
+        }
+      )
+
       test('keeps localized parsers isolated by all embedded locale names', async () => {
         const { default: enUS } = await import('quasar/lang/en-US.js')
         const cases = [

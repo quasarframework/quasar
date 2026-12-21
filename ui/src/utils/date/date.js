@@ -252,7 +252,7 @@ function getRegexData(mask, dateLocale) {
       }
       case 'x': {
         map.x = index
-        return String.raw`(-?\d{4,})`
+        return String.raw`(-?\d+)`
       }
 
       default: {
