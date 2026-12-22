@@ -13,9 +13,9 @@ export function useTableFilter(props, setPagination) {
           const lowerTerms = terms ? terms.toLowerCase() : ''
           return rows.filter(row =>
             cols.some(col => {
-              const val = String(cellValue(col, row))
+              const val = cellValue(col, row)
               const haystack =
-                val === 'undefined' || val === 'null' ? '' : val.toLowerCase()
+                val === null || val === void 0 ? '' : String(val).toLowerCase()
               return haystack.includes(lowerTerms)
             })
           )

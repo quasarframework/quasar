@@ -97,6 +97,19 @@ describe('[tableFilter API]', () => {
         wrapper.unmount()
       })
 
+      test('matches literal "null" and "undefined" string values', () => {
+        const { wrapper, filter } = mountFilter()
+        const stringRows = [
+          { name: 'null', city: 'Paris' },
+          { name: 'Alice', city: 'undefined' }
+        ]
+
+        expect(filter('null', stringRows)).toStrictEqual([stringRows[0]])
+        expect(filter('undefined', stringRows)).toStrictEqual([stringRows[1]])
+
+        wrapper.unmount()
+      })
+
       test('uses the supplied filterMethod instead of the default one', () => {
         const filterMethod = vi.fn(() => ['custom'])
         const { wrapper, filter, getMethod } = mountFilter({ filterMethod })
