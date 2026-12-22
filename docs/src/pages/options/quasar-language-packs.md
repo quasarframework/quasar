@@ -264,7 +264,7 @@ A pack may also define a root-level `formatNumber` function (v2.31+) that render
 {{ $q.lang.formatNumber?.('2026') ?? '2026' }}
 ```
 
-A pack may also define an optional `date.persian` block (v2.36.1+) with the date strings that differ on the Persian calendar, like the Jalali month names of the `fa` and `fa-IR` packs. `date.months` and `date.monthsShort` always name the Gregorian months; QDate and QTime apply the block only when their `calendar` prop is `persian`.
+A pack may also define an optional `date.persian` block (v2.37+) with the date strings that differ on the Persian calendar, like the Jalali month names of the `fa` and `fa-IR` packs. `date.months` and `date.monthsShort` always name the Gregorian months; QDate and QTime apply the block only when their `calendar` prop is `persian`.
 
 ## Detecting Locale
 
