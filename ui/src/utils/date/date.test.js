@@ -938,6 +938,19 @@ describe('[date API]', () => {
         expect(result).toStrictEqual(value)
         expect(result).not.toBe(value)
       })
+
+      test('treats numeric 0 (epoch) as a valid min/max bound', () => {
+        const epoch = 0
+        const afterEpoch = new Date(1000)
+        const beforeEpoch = new Date(-1000)
+
+        expect(
+          date.getDateBetween(beforeEpoch, epoch, afterEpoch)
+        ).toStrictEqual(new Date(0))
+        expect(
+          date.getDateBetween(afterEpoch, beforeEpoch, epoch)
+        ).toStrictEqual(new Date(0))
+      })
     })
 
     describe('[(function)isSameDate]', () => {
