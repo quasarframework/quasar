@@ -362,6 +362,33 @@ describe('[QDate API]', () => {
 
             expect(labels.nav).toBe('M1')
             expect(labels.firstMonth).toBe('M1')
+            // the header uses the custom names too, not the pack's
+            expect(labels.title).toMatch(/M1$/)
+          } finally {
+            Lang.set(langEn)
+          }
+        })
+
+        test('custom persian-block month names show in the header', async () => {
+          Lang.set(langFa)
+
+          try {
+            const monthsShort = Array.from(
+              { length: 12 },
+              (_, i) => `P${i + 1}`
+            )
+            const labels = await getMonthLabels(
+              mountDate({
+                modelValue: '1404/01/01',
+                calendar: 'persian',
+                locale: { persian: { monthsShort } }
+              })
+            )
+
+            // navigation reads the full names, which stay the pack's;
+            // the header reads monthsShort, so it shows the custom one
+            expect(labels.nav).toBe(jalaliMonths[0])
+            expect(labels.title).toMatch(/P1$/)
           } finally {
             Lang.set(langEn)
           }
