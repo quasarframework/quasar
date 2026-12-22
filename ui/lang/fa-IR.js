@@ -10,8 +10,11 @@ const monthsJalali =
   'فروردین_اردیبهشت_خرداد_تیر_مرداد_شهریور_مهر_آبان_آذر_دی_بهمن_اسفند'.split(
     '_'
   )
-const getHeaderTitle = monthNames => (date, model) =>
-  `${days[date.getDay()]}، ${formatNumber(String(model.day))} ${monthNames[model.month - 1]}`
+// the resolved locale wins: custom day/month names (e.g. a locale
+// prop overriding monthsShort) must show in the header too, not
+// only in the navigation and month grid
+const getHeaderTitle = monthNames => (date, model, locale) =>
+  `${(locale?.days ?? days)[date.getDay()]}، ${formatNumber(String(model.day))} ${(locale?.monthsShort ?? monthNames)[model.month - 1]}`
 
 export default {
   isoName: 'fa-IR',
