@@ -138,60 +138,60 @@ describe('[useDatetime API]', () => {
         expect($q.lang.formatNumber).toBe(formatNumber)
       })
 
-      test('keeps Gregorian month names on the gregorian calendar', () => {
-        const { getLocale } = mountDatetime({
-          locale: {
+      describe('calendar block', () => {
+        const packDate = $q.lang.date
+
+        afterEach(() => {
+          $q.lang.date = packDate
+        })
+
+        test('is left alone on the gregorian calendar', () => {
+          $q.lang.date = { months: ['January'], persian: { months: ['Far'] } }
+
+          expect(mountDatetime().getLocale().months).toStrictEqual(['January'])
+        })
+
+        test('overrides the pack strings on the persian calendar', () => {
+          $q.lang.date = {
             months: ['January'],
             monthsShort: ['Jan'],
-            monthsPersian: ['Farvardin'],
-            monthsShortPersian: ['Far']
+            persian: { months: ['Farvardin'] }
           }
+
+          const locale = mountDatetime({ calendar: 'persian' }).getLocale()
+
+          expect(locale.months).toStrictEqual(['Farvardin'])
+          // only what the block declares is replaced
+          expect(locale.monthsShort).toStrictEqual(['Jan'])
         })
 
-        expect(getLocale().months).toStrictEqual(['January'])
-        expect(getLocale().monthsShort).toStrictEqual(['Jan'])
-      })
-
-      test('displays Jalali month names on the persian calendar', () => {
-        const { getLocale } = mountDatetime({
-          calendar: 'persian',
-          locale: {
+        test('loses to the strings of a custom locale', () => {
+          $q.lang.date = {
             months: ['January'],
-            monthsShort: ['Jan'],
-            monthsPersian: ['Farvardin'],
-            monthsShortPersian: ['Far']
+            persian: { months: ['Farvardin'] }
           }
+
+          const { getLocale } = mountDatetime({
+            calendar: 'persian',
+            locale: { months: ['Custom'] }
+          })
+
+          expect(getLocale().months).toStrictEqual(['Custom'])
         })
 
-        // the pack lists stay reachable; only the displayed
-        // months/monthsShort switch to the Jalali names
-        expect(getLocale().months).toStrictEqual(['Farvardin'])
-        expect(getLocale().monthsShort).toStrictEqual(['Far'])
-        expect(getLocale().monthsPersian).toStrictEqual(['Farvardin'])
-      })
-
-      test('swaps only the Jalali lists that are provided', () => {
-        const { getLocale } = mountDatetime({
-          calendar: 'persian',
-          locale: {
+        test('of a custom locale wins over everything else', () => {
+          $q.lang.date = {
             months: ['January'],
-            monthsShort: ['Jan'],
-            monthsPersian: ['Farvardin']
+            persian: { months: ['Farvardin'] }
           }
+
+          const { getLocale } = mountDatetime({
+            calendar: 'persian',
+            locale: { months: ['Custom'], persian: { months: ['Hamal'] } }
+          })
+
+          expect(getLocale().months).toStrictEqual(['Hamal'])
         })
-
-        expect(getLocale().months).toStrictEqual(['Farvardin'])
-        expect(getLocale().monthsShort).toStrictEqual(['Jan'])
-      })
-
-      test('keeps month names as-is when no Jalali names are provided', () => {
-        const { getLocale } = mountDatetime({
-          calendar: 'persian',
-          locale: { months: ['January'], monthsShort: ['Jan'] }
-        })
-
-        expect(getLocale().months).toStrictEqual(['January'])
-        expect(getLocale().monthsShort).toStrictEqual(['Jan'])
       })
 
       test('returns today as a gregorian date with empty time parts', () => {

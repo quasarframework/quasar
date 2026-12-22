@@ -1,20 +1,23 @@
 import { describe, expect, test } from 'vitest'
 
 import languages from '../lang/index.json'
-import { validateStringValues } from './build.lang.js'
+import enUS from '../lang/en-US.js'
+import {
+  flatten,
+  validateLanguageShape,
+  validateStringValues
+} from './build.lang.js'
 
 describe('language-pack string validation', () => {
   test('calls date.headerTitle with its documented arguments', () => {
     let receivedDate
     let receivedModel
-    const receivedCalendars = []
 
     validateStringValues('test.js', {
       date: {
-        headerTitle(date, model, calendar) {
+        headerTitle(date, model) {
           receivedDate = date
           receivedModel = model
-          receivedCalendars.push(calendar)
           return `${model.year}-${model.month}-${model.day}`
         }
       }
@@ -22,7 +25,6 @@ describe('language-pack string validation', () => {
 
     expect(receivedDate).toBeInstanceOf(Date)
     expect(receivedModel).toEqual({ year: 2000, month: 1, day: 1 })
-    expect(receivedCalendars).toStrictEqual(['gregorian', 'persian'])
   })
 
   test('rejects a formatter that throws', () => {
@@ -45,6 +47,49 @@ describe('language-pack string validation', () => {
         }
       })
     ).toThrow('test.js: table.selectedRecords(0) must return a string')
+  })
+})
+
+describe('language-pack date.persian block', () => {
+  const expectedPaths = flatten(enUS)
+  const validate = persian =>
+    validateLanguageShape(
+      'en-US.js',
+      { ...enUS, date: { ...enUS.date, persian } },
+      expectedPaths
+    )
+
+  test('accepts the strings that differ on the Persian calendar', () => {
+    expect(() =>
+      validate({
+        months: enUS.date.months,
+        monthsShort: enUS.date.monthsShort,
+        headerTitle: (_, model) => `${model.day}`
+      })
+    ).not.toThrow()
+  })
+
+  test('holds its month lists to the twelve names of the pack ones', () => {
+    expect(() => validate({ months: enUS.date.months.slice(1) })).toThrow(
+      'en-US.js: date.persian.months is array:11; expected array:12'
+    )
+    expect(() =>
+      validate({ monthsShort: enUS.date.months.with(0, '') })
+    ).toThrow(
+      'en-US.js: date.persian.monthsShort[0] must be a non-empty string'
+    )
+  })
+
+  test('probes its headerTitle like the pack one', () => {
+    expect(() => validate({ headerTitle: () => 5 })).toThrow(
+      'must return a string'
+    )
+  })
+
+  test('rejects any other key', () => {
+    expect(() => validate({ days: enUS.date.days })).toThrow(
+      'en-US.js: unknown date.persian.days'
+    )
   })
 })
 

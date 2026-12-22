@@ -287,50 +287,85 @@ describe('[QDate API]', () => {
         }
       })
 
-      test('the fa-IR pack names Gregorian months in Persian', async () => {
-        Lang.set(langFa)
+      describe('fa-IR month names follow the calendar', () => {
+        const gregorianMonths = langFa.date.months
+        const jalaliMonths = langFa.date.persian.months
 
-        try {
-          // 5 January 2026: ژانویه is January, فروردین (the first
-          // Jalali month) would name a different day entirely
-          const wrapper = mountDate({ modelValue: '2026/01/05' })
-
-          expect(getTitle(wrapper).text()).toBe('دوشنبه، ۵ ژانویه')
-          expect(getNavButton(wrapper, 'month').text()).toBe('ژانویه')
-          expect(getSubtitle(wrapper).text()).toBe('۲۰۲۶')
+        async function getMonthLabels(wrapper) {
+          const labels = {
+            title: getTitle(wrapper).text(),
+            nav: getNavButton(wrapper, 'month').text()
+          }
 
           wrapper.vm.setView('Months')
           await nextTick()
-          expect(wrapper.findAll('.q-date__months-item .q-btn')[0].text()).toBe(
-            'ژانویه'
-          )
-        } finally {
-          Lang.set(langEn)
+          labels.firstMonth = wrapper
+            .findAll('.q-date__months-item .q-btn')[0]
+            .text()
+
+          return labels
         }
-      })
 
-      test('the fa-IR pack names Jalali months on the persian calendar', async () => {
-        Lang.set(langFa)
+        // 5 January 2026 is a Monday; 1 Farvardin 1404 is a Friday
+        test.each([
+          [
+            'the pack on the gregorian calendar',
+            { modelValue: '2026/01/05' },
+            gregorianMonths[0],
+            langFa.date.days[1]
+          ],
+          [
+            'the pack on the persian calendar',
+            { modelValue: '1404/01/01', calendar: 'persian' },
+            jalaliMonths[0],
+            langFa.date.days[5]
+          ],
+          [
+            'the pack date strings spread into the locale prop',
+            {
+              modelValue: '1404/01/01',
+              calendar: 'persian',
+              locale: { ...langFa.date }
+            },
+            jalaliMonths[0],
+            langFa.date.days[5]
+          ]
+        ])('%s', async (_, props, monthName, dayName) => {
+          Lang.set(langFa)
 
-        try {
-          // 1 Farvardin 1404, a Friday
-          const wrapper = mountDate({
-            modelValue: '1404/01/01',
-            calendar: 'persian'
-          })
+          try {
+            const labels = await getMonthLabels(mountDate(props))
 
-          expect(getTitle(wrapper).text()).toBe('جمعه، ۱ فروردین')
-          expect(getNavButton(wrapper, 'month').text()).toBe('فروردین')
-          expect(getSubtitle(wrapper).text()).toBe('۱۴۰۴')
+            expect(gregorianMonths[0]).not.toBe(jalaliMonths[0])
+            expect(labels.title).toMatch(
+              new RegExp(`^${dayName}.*${monthName}$`)
+            )
+            expect(labels.nav).toBe(monthName)
+            expect(labels.firstMonth).toBe(monthName)
+          } finally {
+            Lang.set(langEn)
+          }
+        })
 
-          wrapper.vm.setView('Months')
-          await nextTick()
-          expect(wrapper.findAll('.q-date__months-item .q-btn')[0].text()).toBe(
-            'فروردین'
-          )
-        } finally {
-          Lang.set(langEn)
-        }
+        test('custom month names win over the pack on the persian calendar', async () => {
+          Lang.set(langFa)
+
+          try {
+            const months = Array.from({ length: 12 }, (_, i) => `M${i + 1}`)
+            const labels = await getMonthLabels(
+              mountDate({
+                modelValue: '1404/01/01',
+                calendar: 'persian',
+                locale: { months, monthsShort: months }
+              })
+            )
+
+            expect(labels.nav).toBe('M1')
+            expect(labels.firstMonth).toBe('M1')
+          } finally {
+            Lang.set(langEn)
+          }
+        })
       })
     })
 

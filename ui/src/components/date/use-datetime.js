@@ -50,27 +50,18 @@ export default function useDatetime(props, $q) {
   })
 
   function getLocale() {
-    const locale = {
+    const { calendar } = props
+
+    // a calendar block ("persian") holds the strings that differ on
+    // that calendar, like the Jalali month names; the locale prop
+    // wins over the pack at both levels
+    return {
       formatNumber: $q.lang.formatNumber,
       ...$q.lang.date,
-      ...props.locale
+      ...$q.lang.date[calendar],
+      ...props.locale,
+      ...props.locale?.[calendar]
     }
-
-    // months/monthsShort name the Gregorian months (that is what the
-    // date utils index them with), so a pack whose language also has
-    // Jalali names carries those separately and a Persian-calendar
-    // component displays them instead. Without Jalali names the
-    // months stay as provided, as before.
-    if (props.calendar === 'persian') {
-      if (locale.monthsPersian) {
-        locale.months = locale.monthsPersian
-      }
-      if (locale.monthsShortPersian) {
-        locale.monthsShort = locale.monthsShortPersian
-      }
-    }
-
-    return locale
   }
 
   function getCurrentDate(dateOnly) {

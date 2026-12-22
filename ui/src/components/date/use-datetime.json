@@ -45,19 +45,21 @@
           "desc": "List of short month names (MMM), starting with January",
           "examples": ["['Ian', 'Feb', 'Mar', '...']"]
         },
-        "monthsPersian": {
-          "type": "Array",
-          "desc": "Optional Jalali month names, starting with Farvardin; QDate displays them only when its calendar is 'persian', while months/monthsShort always name the Gregorian months",
-          "examples": [
-            "['Farvardin', 'Ordibehesht', 'Khordad', 'Tir', 'Mordad', 'Shahrivar', 'Mehr', 'Aban', 'Azar', 'Dey', 'Bahman', 'Esfand']"
-          ]
-        },
-        "monthsShortPersian": {
-          "type": "Array",
-          "desc": "Optional short Jalali month names, starting with Farvardin; QDate displays them only when its calendar is 'persian'",
-          "examples": [
-            "['Far', 'Ord', 'Kho', 'Tir', 'Mor', 'Sha', 'Meh', 'Aba', 'Aza', 'Dey', 'Bah', 'Esf']"
-          ]
+        "persian": {
+          "type": "Object",
+          "desc": "Strings that replace the ones above when the calendar is 'persian', like the Jalali month names",
+          "definition": {
+            "months": {
+              "type": "Array",
+              "desc": "List of full Jalali month names, starting with Farvardin",
+              "examples": ["['Farvardin', 'Ordibehesht', 'Khordad', '...']"]
+            },
+            "monthsShort": {
+              "type": "Array",
+              "desc": "List of short Jalali month names, starting with Farvardin",
+              "examples": ["['Far', 'Ord', 'Kho', '...']"]
+            }
+          }
         }
       },
       "category": "model"

@@ -2,17 +2,16 @@ const days = 'یکشنبه_دوشنبه_سه‌شنبه_چهارشنبه_پنج�
 const persianDigits = '۰۱۲۳۴۵۶۷۸۹'
 const formatNumber = value =>
   value.replaceAll(/\d/g, digit => persianDigits[digit])
-// Gregorian month names, like every other pack: date utils and a
-// Gregorian QDate index these with the Gregorian month
-const monthsShort =
+const months =
   'ژانویه_فوریه_مارس_آوریل_مه_ژوئن_ژوئیه_اوت_سپتامبر_اکتبر_نوامبر_دسامبر'.split(
     '_'
   )
-// Jalali month names, used only by a QDate with calendar="persian"
-const monthsShortPersian =
+const monthsJalali =
   'فروردین_اردیبهشت_خرداد_تیر_مرداد_شهریور_مهر_آبان_آذر_دی_بهمن_اسفند'.split(
     '_'
   )
+const getHeaderTitle = monthNames => (date, model) =>
+  `${days[date.getDay()]}، ${formatNumber(String(model.day))} ${monthNames[model.month - 1]}`
 
 export default {
   isoName: 'fa-IR',
@@ -44,12 +43,14 @@ export default {
   date: {
     days,
     daysShort: 'ی_د_س_چ_پ_ج_ش'.split('_'),
-    months: monthsShort,
-    monthsShort,
-    monthsPersian: monthsShortPersian,
-    monthsShortPersian,
-    headerTitle: (date, model, calendar) =>
-      `${days[date.getDay()]}، ${formatNumber(String(model.day))} ${(calendar === 'persian' ? monthsShortPersian : monthsShort)[model.month - 1]}`,
+    months,
+    monthsShort: months,
+    headerTitle: getHeaderTitle(months),
+    persian: {
+      months: monthsJalali,
+      monthsShort: monthsJalali,
+      headerTitle: getHeaderTitle(monthsJalali)
+    },
     firstDayOfWeek: 6,
     format24h: true,
     pluralDay: 'روز',

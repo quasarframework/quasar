@@ -107,6 +107,11 @@ type QuasarLanguageMonthTuple = [
   string
 ];
 
+type QuasarLanguageDateHeaderTitle = (
+  date: Date,
+  model: { year: number; month: number; day: number }
+) => string;
+
 export interface QuasarLanguage {
   isoName: string;
   nativeName: string;
@@ -130,11 +135,6 @@ export interface QuasarLanguage {
     daysShort: QuasarLanguageDayTuple;
     months: QuasarLanguageMonthTuple;
     monthsShort: QuasarLanguageMonthTuple;
-    // Jalali month names, displayed by QDate only when its calendar
-    // is "persian"; months/monthsShort always name the Gregorian
-    // months. Optional: only packs that need them declare them.
-    monthsPersian?: QuasarLanguageMonthTuple;
-    monthsShortPersian?: QuasarLanguageMonthTuple;
     firstDayOfWeek: number;
     format24h: boolean;
     pluralDay: string;
@@ -149,11 +149,14 @@ export interface QuasarLanguage {
     minute?: string;
     second?: string;
     now?: string;
-    headerTitle?: (
-      date: Date,
-      model: { year: number; month: number; day: number },
-      calendar?: "gregorian" | "persian"
-    ) => string;
+    headerTitle?: QuasarLanguageDateHeaderTitle;
+    // the strings that differ on the Persian calendar (Jalali month
+    // names); QDate/QTime with calendar="persian" merge them over the rest
+    persian?: {
+      months?: QuasarLanguageMonthTuple;
+      monthsShort?: QuasarLanguageMonthTuple;
+      headerTitle?: QuasarLanguageDateHeaderTitle;
+    };
   };
   table: StringDictionary<QuasarLanguageTableLabel> & {
     selectedRecords: (rows: number) => string;

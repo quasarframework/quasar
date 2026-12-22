@@ -14,8 +14,21 @@ const optionalPaths = new Set([
   'rtl',
   'formatNumber',
   'date.headerTitle',
-  'date.monthsPersian',
-  'date.monthsShortPersian'
+  'date.persian.months',
+  'date.persian.monthsShort',
+  'date.persian.headerTitle'
+])
+
+// date.persian overrides date keys for a Persian-calendar QDate/QTime, so
+// each of its paths is validated as the date key it stands in for.
+const calendarBlockRE = /^date\.persian\./
+const getBasePath = path => path.replace(calendarBlockRE, 'date.')
+
+const stringArrayPaths = new Set([
+  'date.days',
+  'date.daysShort',
+  'date.months',
+  'date.monthsShort'
 ])
 
 // Keep old import paths working while advertising standards-compliant tags.
@@ -41,7 +54,7 @@ function getType(value) {
 // Compare nested language objects as a flat map of "section.key" paths. This
 // catches renamed keys, missing keys, wrong function arity, and tuple length
 // drift without maintaining a second hand-written schema.
-function flatten(obj, prefix = '') {
+export function flatten(obj, prefix = '') {
   const entries = new Map()
 
   for (const [key, value] of Object.entries(obj)) {
@@ -75,11 +88,13 @@ const stringProbes = {
   ]
 }
 
+const headerTitleProbes = [
+  [new Date(2000, 0, 1), { year: 2000, month: 1, day: 1 }]
+]
+
 const pathProbes = {
-  'date.headerTitle': [
-    [new Date(2000, 0, 1), { year: 2000, month: 1, day: 1 }, 'gregorian'],
-    [new Date(2000, 0, 1), { year: 2000, month: 1, day: 1 }, 'persian']
-  ],
+  'date.headerTitle': headerTitleProbes,
+  'date.persian.headerTitle': headerTitleProbes,
   formatNumber: [['0'], ['05'], ['1403']]
 }
 
@@ -160,7 +175,7 @@ function validateStringArray(file, path, value) {
 
 // Hard failures: anything here means a language pack no longer matches the
 // shape consumed by Quasar components or documented by the public type.
-function validateLanguageShape(file, lang, expectedPaths) {
+export function validateLanguageShape(file, lang, expectedPaths) {
   const paths = flatten(lang)
   const expectedIsoName = langFileAliases[file] || file.slice(0, -3)
 
@@ -184,31 +199,25 @@ function validateLanguageShape(file, lang, expectedPaths) {
     }
   }
 
-  for (const path of paths.keys()) {
+  for (const [path, value] of paths) {
     if (!expectedPaths.has(path) && !optionalPaths.has(path)) {
       throw new Error(`${file}: unknown ${path}`)
     }
-  }
 
-  for (const path of [
-    'date.days',
-    'date.daysShort',
-    'date.months',
-    'date.monthsShort',
-    'date.monthsPersian',
-    'date.monthsShortPersian'
-  ]) {
-    const value = paths.get(path)
-    // the Jalali lists are optional, but a pack that declares one
-    // must declare all twelve names
-    if (
-      path.includes('Persian') &&
-      value !== void 0 &&
-      (!Array.isArray(value) || value.length !== 12)
-    ) {
-      throw new Error(`${file}: ${path} must list 12 month names`)
+    const basePath = getBasePath(path)
+
+    if (basePath !== path && expectedPaths.has(basePath)) {
+      const type = getType(value)
+      const expectedType = getType(expectedPaths.get(basePath))
+
+      if (type !== expectedType) {
+        throw new Error(`${file}: ${path} is ${type}; expected ${expectedType}`)
+      }
     }
-    validateStringArray(file, path, value)
+
+    if (stringArrayPaths.has(basePath)) {
+      validateStringArray(file, path, value)
+    }
   }
 
   validateStringValues(file, lang)

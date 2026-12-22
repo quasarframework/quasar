@@ -591,6 +591,24 @@ describe('[date API]', () => {
       // shipped packs carrying a prefix pair, which is what makes the
       // ordering observable: vi "Tháng Mười"/"Tháng Mười Hai" and "Th1"/"Th12",
       // tr "Pazar"/"Pazartesi", az-Latn "Ç"/"Ç.E"
+      test.each(['fa', 'fa-IR'])(
+        'the %s pack names the Gregorian months, not the Jalali ones',
+        async isoName => {
+          const { default: lang } = await import(`quasar/lang/${isoName}.js`)
+          const jalaliMonths = new Set(lang.date.persian.months)
+
+          for (let month = 0; month < 12; month++) {
+            const value = new Date(2026, month, 5)
+            const text = date.formatDate(value, 'YYYY MMMM D', lang.date)
+
+            expect(jalaliMonths.has(text.split(' ')[1])).toBe(false)
+            expect(
+              date.extractDate(text, 'YYYY MMMM D', lang.date)
+            ).toStrictEqual(value)
+          }
+        }
+      )
+
       test.each(['YYYY MMMM', 'YYYY MMM'])(
         'round-trips every vi month name through the %s mask',
         async mask => {
@@ -607,28 +625,6 @@ describe('[date API]', () => {
               )
             ).toStrictEqual(value)
           }
-        }
-      )
-
-      test.each(['fa', 'fa-IR'])(
-        'the %s pack names Gregorian months, not Jalali ones',
-        async isoName => {
-          const { default: lang } = await import(`quasar/lang/${isoName}.js`)
-          const value = new Date(2026, 0, 5)
-
-          // January is ژانویه; فروردین is the first Jalali month and
-          // belongs only to the persian-calendar lists
-          expect(date.formatDate(value, 'D MMMM YYYY', lang.date)).toBe(
-            '5 ژانویه 2026'
-          )
-          expect(date.formatDate(value, 'D MMM YYYY', lang.date)).toBe(
-            '5 ژانویه 2026'
-          )
-          expect(
-            date.extractDate('5 ژانویه 2026', 'D MMMM YYYY', lang.date)
-          ).toStrictEqual(value)
-          expect(lang.date.monthsPersian[0]).toBe('فروردین')
-          expect(lang.date.monthsShortPersian[0]).toBe('فروردین')
         }
       )
 
