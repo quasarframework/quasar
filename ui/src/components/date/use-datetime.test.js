@@ -138,6 +138,62 @@ describe('[useDatetime API]', () => {
         expect($q.lang.formatNumber).toBe(formatNumber)
       })
 
+      test('keeps Gregorian month names on the gregorian calendar', () => {
+        const { getLocale } = mountDatetime({
+          locale: {
+            months: ['January'],
+            monthsShort: ['Jan'],
+            monthsPersian: ['Farvardin'],
+            monthsShortPersian: ['Far']
+          }
+        })
+
+        expect(getLocale().months).toStrictEqual(['January'])
+        expect(getLocale().monthsShort).toStrictEqual(['Jan'])
+      })
+
+      test('displays Jalali month names on the persian calendar', () => {
+        const { getLocale } = mountDatetime({
+          calendar: 'persian',
+          locale: {
+            months: ['January'],
+            monthsShort: ['Jan'],
+            monthsPersian: ['Farvardin'],
+            monthsShortPersian: ['Far']
+          }
+        })
+
+        // the pack lists stay reachable; only the displayed
+        // months/monthsShort switch to the Jalali names
+        expect(getLocale().months).toStrictEqual(['Farvardin'])
+        expect(getLocale().monthsShort).toStrictEqual(['Far'])
+        expect(getLocale().monthsPersian).toStrictEqual(['Farvardin'])
+      })
+
+      test('swaps only the Jalali lists that are provided', () => {
+        const { getLocale } = mountDatetime({
+          calendar: 'persian',
+          locale: {
+            months: ['January'],
+            monthsShort: ['Jan'],
+            monthsPersian: ['Farvardin']
+          }
+        })
+
+        expect(getLocale().months).toStrictEqual(['Farvardin'])
+        expect(getLocale().monthsShort).toStrictEqual(['Jan'])
+      })
+
+      test('keeps month names as-is when no Jalali names are provided', () => {
+        const { getLocale } = mountDatetime({
+          calendar: 'persian',
+          locale: { months: ['January'], monthsShort: ['Jan'] }
+        })
+
+        expect(getLocale().months).toStrictEqual(['January'])
+        expect(getLocale().monthsShort).toStrictEqual(['Jan'])
+      })
+
       test('returns today as a gregorian date with empty time parts', () => {
         vi.useFakeTimers()
         vi.setSystemTime(new Date(2024, 2, 5, 13, 45))

@@ -196,6 +196,8 @@ You have to set `calendar` to `persian` to use this feature.
 > [!TIP]
 > You can couple this with a Quasar [language pack](/options/quasar-language-packs) such as Persian (Farsi, `fa-IR`) to have the QDate strings translated too, for the full experience.
 
+Month names follow the calendar: a pack's `date.months` / `date.monthsShort` always name the Gregorian months (January first), so the `fa` and `fa-IR` packs label a Gregorian January ژانویه. Their Jalali names (فروردین first) live in the optional `date.monthsPersian` / `date.monthsShortPersian` lists, which QDate displays only when `calendar` is `persian`. A custom `locale` prop can supply the same optional lists.
+
 > [!NOTE]
 > When using the persian calendar, the mask for QDate is forced to `YYYY/MM/DD`.
 

@@ -610,6 +610,28 @@ describe('[date API]', () => {
         }
       )
 
+      test.each(['fa', 'fa-IR'])(
+        'the %s pack names Gregorian months, not Jalali ones',
+        async isoName => {
+          const { default: lang } = await import(`quasar/lang/${isoName}.js`)
+          const value = new Date(2026, 0, 5)
+
+          // January is ژانویه; فروردین is the first Jalali month and
+          // belongs only to the persian-calendar lists
+          expect(date.formatDate(value, 'D MMMM YYYY', lang.date)).toBe(
+            '5 ژانویه 2026'
+          )
+          expect(date.formatDate(value, 'D MMM YYYY', lang.date)).toBe(
+            '5 ژانویه 2026'
+          )
+          expect(
+            date.extractDate('5 ژانویه 2026', 'D MMMM YYYY', lang.date)
+          ).toStrictEqual(value)
+          expect(lang.date.monthsPersian[0]).toBe('فروردین')
+          expect(lang.date.monthsShortPersian[0]).toBe('فروردین')
+        }
+      )
+
       test('round-trips every tr day name through a dddd mask', async () => {
         const { default: lang } = await import('quasar/lang/tr.js')
         const mask = 'GGGG-[W]ww-dddd'
