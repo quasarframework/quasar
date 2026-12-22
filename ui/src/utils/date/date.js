@@ -929,14 +929,14 @@ export function inferDateFormat(date) {
 export function getDateBetween(date, min, max) {
   const t = new Date(date)
 
-  if (min) {
+  if (min || min === 0) {
     const low = new Date(min)
     if (t < low) {
       return low
     }
   }
 
-  if (max) {
+  if (max || max === 0) {
     const high = new Date(max)
     if (t > high) {
       return high
