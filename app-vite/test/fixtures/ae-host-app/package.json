@@ -9,6 +9,6 @@
     "quasar": "^2.36.0"
   },
   "devDependencies": {
-    "@quasar/app-vite": "^3.10.4"
+    "@quasar/app-vite": "^3.11.0"
   }
 }
