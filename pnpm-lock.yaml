@@ -415,7 +415,7 @@ importers:
         specifier: ^4.6.1
         version: 4.6.1
       quasar:
-        specifier: ^2.36.0
+        specifier: ^2.37.0
         version: link:../ui
       shiki:
         specifier: ^4.6.1
