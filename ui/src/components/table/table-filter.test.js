@@ -94,6 +94,11 @@ describe('[tableFilter API]', () => {
         expect(filter('null')).toStrictEqual([])
         expect(filter('undefined')).toStrictEqual([])
 
+        // a missing field (undefined) must not be searched as "undefined"
+        const sparseRows = [{ name: 'Bob' }, { name: 'Ann', city: void 0 }]
+        expect(filter('undefined', sparseRows)).toStrictEqual([])
+        expect(filter('null', sparseRows)).toStrictEqual([])
+
         wrapper.unmount()
       })
 
