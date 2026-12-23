@@ -94,6 +94,37 @@ describe('language-pack date.persian block', () => {
 })
 
 describe('built-in language packs', () => {
+  test.each([
+    'bg',
+    'bs-BA',
+    'cs',
+    'hr',
+    'pl',
+    'ru',
+    'sk',
+    'sl',
+    'sr',
+    'sr-Cyrl',
+    'uk'
+  ])('%s inflects table.selectedRecords by plural category', async isoName => {
+    const { default: lang } = await import(`../lang/${isoName}.js`)
+    const rules = new Intl.PluralRules(isoName)
+    const wordings = new Map()
+
+    for (let rows = 1; rows <= 125; rows++) {
+      const category = rules.select(rows)
+      const wording = lang.table
+        .selectedRecords(rows)
+        .replace(String(rows), '#')
+
+      if (!wordings.has(category)) wordings.set(category, wording)
+      expect(wording, `${rows} rows`).toBe(wordings.get(category))
+    }
+
+    // each category has a form of its own
+    expect(new Set(wordings.values()).size).toBe(wordings.size)
+  })
+
   test('advertises valid BCP 47 language tags', () => {
     for (const { isoName } of languages) {
       expect(() => new Intl.Locale(isoName), isoName).not.toThrow()

@@ -51,9 +51,11 @@ export default {
     noResults: 'Нищо не е намерено',
     loading: 'Зареждане...',
     selectedRecords: rows =>
-      rows > 1
-        ? rows + ' избрани реда.'
-        : (rows === 0 ? 'Няма' : '1') + ' избрани редове.',
+      rows === 1
+        ? '1 избран ред.'
+        : rows === 0
+          ? 'Няма избрани редове.'
+          : rows + ' избрани реда.',
     recordsPerPage: 'Редове на страница:',
     allRows: 'Всички',
     pagination: (start, end, total) => start + '-' + end + ' от ' + total,

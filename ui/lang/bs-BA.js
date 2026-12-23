@@ -1,3 +1,13 @@
+function plurals(n, opts) {
+  return opts[
+    n % 10 === 1 && n % 100 !== 11
+      ? 0
+      : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
+        ? 1
+        : 2
+  ]
+}
+
 export default {
   isoName: 'bs-BA',
   nativeName: 'Bosanski jezik',
@@ -53,9 +63,12 @@ export default {
     noResults: 'Nema odgovarajućih rezultata',
     loading: 'Učitavanje...',
     selectedRecords: rows =>
-      rows > 1
-        ? rows + ' odabranih redova.'
-        : (rows === 0 ? 'Nema' : '1') + ' odabranih redova.',
+      rows > 0
+        ? rows +
+          ' ' +
+          plurals(rows, ['odabrani red', 'odabrana reda', 'odabranih redova']) +
+          '.'
+        : 'Nema odabranih redova.',
     recordsPerPage: 'Redova po stranici:',
     allRows: 'Sve',
     pagination: (start, end, total) => start + '-' + end + ' od ' + total,
