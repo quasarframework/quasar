@@ -447,6 +447,25 @@ describe('[QItem API]', () => {
       expect(onClick).toHaveBeenCalledTimes(1)
     })
 
+    test('a keyup after the unmount does not throw', async () => {
+      const errorHandler = vi.fn()
+      const onClick = vi.fn()
+      const wrapper = mount(QItem, {
+        props: { clickable: true, onClick },
+        attachTo: document.body,
+        global: { config: { errorHandler } }
+      })
+      const target = wrapper.get('.q-item')
+
+      // a leaving <transition> keeps the element (and its listeners)
+      // in the document after the component itself has unmounted
+      wrapper.unmount()
+      await target.trigger('keyup', { keyCode: 13 })
+
+      expect(errorHandler).not.toHaveBeenCalled()
+      expect(onClick).not.toHaveBeenCalled()
+    })
+
     test('derives its default ARIA role from the wrapping QList', () => {
       const mountInList = (listProps, itemProps) =>
         mount(QList, {
