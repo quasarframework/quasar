@@ -27,7 +27,7 @@ export default {
     days: 'Bazar_Bazar ertəsi_Çərşənbə axşamı_Çərşənbə_Cümə axşamı_Cümə_Şənbə'.split(
       '_'
     ),
-    daysShort: 'B_B.E_Ç_Ç.E_C.A_C_Ş'.split('_'),
+    daysShort: 'B_B.E_Ç.A_Ç_C.A_C_Ş'.split('_'),
     months:
       'Yanvar_Fevral_Mart_Aprel_May_İyun_İyul_Avqust_Sentyabr_Oktyabr_Noyabr_Dekabr'.split(
         '_'
@@ -36,13 +36,13 @@ export default {
     firstDayOfWeek: 1, // 0-6, 0 - Sunday, 1 Monday, ...
     format24h: true,
     pluralDay: 'gün',
-    prevMonth: 'Ötən ay',
-    nextMonth: 'Gələn ay',
-    prevYear: 'Ötən il',
-    nextYear: 'Gələn il',
+    prevMonth: 'Əvvəlki ay',
+    nextMonth: 'Növbəti ay',
+    prevYear: 'Əvvəlki il',
+    nextYear: 'Növbəti il',
     today: 'Bu gün',
     prevRangeYears: range => `Əvvəlki ${range} il`,
-    nextRangeYears: range => `Gələn ${range} il`,
+    nextRangeYears: range => `Növbəti ${range} il`,
     hour: 'Saat',
     minute: 'Dəqiqə',
     second: 'Saniyə',
@@ -57,9 +57,9 @@ export default {
         ? '1 seçilmiş məlumat.'
         : (rows === 0 ? 'Heç bir' : rows) + ' seçilmiş məlumat.',
     recordsPerPage: 'Hər səhifədəki məlumat:',
-    allRows: 'Bütün',
+    allRows: 'Hamısı',
     pagination: (start, end, total) => start + '-' + end + ' cəmi ' + total,
-    columns: 'Sütun',
+    columns: 'Sütunlar',
     selectAllRows: 'Bütün sətirləri seç',
     selectRow: 'Sətri seç'
   },
@@ -80,7 +80,7 @@ export default {
     palette: 'Palitra',
     value: 'Rəng dəyəri',
     hue: 'Çalar',
-    alpha: 'Şəffaflıq',
+    alpha: 'Qeyri-şəffaflıq',
     saturation: 'Doyğunluq',
     brightness: 'Parlaqlıq'
   },
@@ -108,8 +108,8 @@ export default {
     quote: 'Sitat',
     left: 'Sol tərəf',
     center: 'Orta',
-    right: 'Rağ tərəf',
-    justify: 'Mərkəzləşdir',
+    right: 'Sağ tərəf',
+    justify: 'Hər iki tərəfə düzləndir',
     print: 'Çap et',
     outdent: 'Abzası azalt',
     indent: 'Abzası artır',
@@ -117,7 +117,7 @@ export default {
     formatting: 'Formatlama',
     fontSize: 'Font ölçüsü',
     align: 'Tərəf',
-    hr: 'Horizantal xətt əlavə et',
+    hr: 'Üfüqi xətt əlavə et',
     undo: 'Geri qaytar',
     redo: 'Təkrarla',
     heading1: 'Başlıq 1',
@@ -135,7 +135,7 @@ export default {
     size5: 'Böyük',
     size6: 'Çox böyük',
     size7: 'Maksimum',
-    defaultFont: 'Varsayılan font',
+    defaultFont: 'Standart font',
     viewSource: 'Qaynağı gör'
   },
   tree: {

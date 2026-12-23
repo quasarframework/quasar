@@ -590,7 +590,7 @@ describe('[date API]', () => {
 
       // shipped packs carrying a prefix pair, which is what makes the
       // ordering observable: vi "Tháng Mười"/"Tháng Mười Hai" and "Th1"/"Th12",
-      // tr "Pazar"/"Pazartesi", az-Latn "Ç"/"Ç.E"
+      // tr "Pazar"/"Pazartesi", az-Latn "Ç"/"Ç.A"
       test.each(['fa', 'fa-IR'])(
         'the %s pack names the Gregorian months, not the Jalali ones',
         async isoName => {
