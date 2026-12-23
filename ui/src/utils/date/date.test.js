@@ -214,6 +214,34 @@ describe('[date API]', () => {
         ).toBe(Date.parse(value))
       })
 
+      test.each([
+        ['0020-03-21 13:05', 'YYYY-MM-DD HH:mm', [20, 2, 21, 13, 5]],
+        ['20/03/21', 'YYYY/MM/DD', [20, 2, 21, 0, 0]],
+        ['0000-01-01', 'YYYY-MM-DD', [0, 0, 1, 0, 0]],
+        ['0099-365', 'YYYY-DDDD', [99, 11, 31, 0, 0]]
+      ])(
+        'keeps the years 0-99 as such for %s (%s)',
+        (value, mask, expected) => {
+          const result = date.extractDate(value, mask)
+
+          expect([
+            result.getFullYear(),
+            result.getMonth(),
+            result.getDate(),
+            result.getHours(),
+            result.getMinutes()
+          ]).toStrictEqual(expected)
+        }
+      )
+
+      test('keeps the years 0-99 as such with a timezone offset', () => {
+        const value = '0020-03-21T13:05:06.789+02:30'
+
+        expect(
+          date.extractDate(value, 'YYYY-MM-DDTHH:mm:ss.SSSZ').getTime()
+        ).toBe(Date.parse(value))
+      })
+
       test('accepts a valid prefix when the input continues beyond the mask', () => {
         expect(
           date.extractDate('2024-02-29T13:05:06Z', 'YYYY-MM-DD')

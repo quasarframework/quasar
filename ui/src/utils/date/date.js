@@ -489,9 +489,19 @@ export function extractDate(str, mask, dateLocale) {
     d.millisecond
   ]
 
-  return d.timezoneOffset === null
-    ? new Date(...parts)
-    : new Date(Date.UTC(...parts) + d.timezoneOffset * MILLISECONDS_IN_MINUTE)
+  const hasOffset = d.timezoneOffset !== null,
+    date = new Date(hasOffset ? Date.UTC(...parts) : new Date(...parts))
+
+  // both of the above map the years 0-99 to 19xx
+  if (d.year !== null && d.year >= 0 && d.year < 100) {
+    const middle = hasOffset ? 'UTC' : ''
+    date[`set${middle}FullYear`](...parts.slice(0, 3))
+    date[`set${middle}Hours`](...parts.slice(3))
+  }
+
+  return hasOffset
+    ? new Date(date.getTime() + d.timezoneOffset * MILLISECONDS_IN_MINUTE)
+    : date
 }
 
 // "exact" (optional) receives the Date of an X/x timestamp
