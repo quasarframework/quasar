@@ -1,3 +1,13 @@
+function plurals(n, opts) {
+  return opts[
+    n === 1
+      ? 0
+      : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
+        ? 1
+        : 2
+  ]
+}
+
 export default {
   isoName: 'pl',
   nativeName: 'Polski',
@@ -53,9 +63,16 @@ export default {
     noResults: 'Nie znaleziono pasujących wpisów',
     loading: 'Ładowanie...',
     selectedRecords: rows =>
-      rows > 1
-        ? rows + ' zaznaczony(ch) wiersz(y).'
-        : (rows === 0 ? 'Brak' : '1') + ' zaznaczony wiersz.',
+      rows > 0
+        ? rows +
+          ' ' +
+          plurals(rows, [
+            'zaznaczony wiersz',
+            'zaznaczone wiersze',
+            'zaznaczonych wierszy'
+          ]) +
+          '.'
+        : 'Brak zaznaczonych wierszy.',
     recordsPerPage: 'Wierszy na stronę:',
     allRows: 'Wszystkie',
     pagination: (start, end, total) => start + '-' + end + ' z ' + total,

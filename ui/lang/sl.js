@@ -1,3 +1,8 @@
+function plurals(n, opts) {
+  const mod = n % 100
+  return opts[mod === 1 ? 0 : mod === 2 ? 1 : mod === 3 || mod === 4 ? 2 : 3]
+}
+
 export default {
   isoName: 'sl',
   nativeName: 'Slovenski Jezik',
@@ -51,11 +56,17 @@ export default {
     noResults: 'Ne najdem ustreznic',
     loading: 'Nalagam...',
     selectedRecords: rows =>
-      rows === 1
-        ? '1 izbrana vrstica.'
-        : rows === 2
-          ? '2 izbrani vrstici.'
-          : (rows === 0 ? 'Ni' : rows) + ' izbranih vrstic.',
+      rows > 0
+        ? rows +
+          ' ' +
+          plurals(rows, [
+            'izbrana vrstica',
+            'izbrani vrstici',
+            'izbrane vrstice',
+            'izbranih vrstic'
+          ]) +
+          '.'
+        : 'Ni izbranih vrstic.',
     recordsPerPage: 'Vrstic na stran:',
     allRows: 'Vse',
     pagination: (start, end, total) => start + '-' + end + ' od ' + total,

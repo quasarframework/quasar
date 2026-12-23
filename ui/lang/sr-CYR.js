@@ -1,3 +1,13 @@
+function plurals(n, opts) {
+  return opts[
+    n % 10 === 1 && n % 100 !== 11
+      ? 0
+      : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
+        ? 1
+        : 2
+  ]
+}
+
 export default {
   isoName: 'sr-Cyrl',
   nativeName: 'српски језик',
@@ -51,9 +61,12 @@ export default {
     noResults: 'Нема одговарајућих записа',
     loading: 'Учитавање...',
     selectedRecords: rows =>
-      rows > 1
-        ? rows + ' Изабраних редова.'
-        : (rows === 0 ? 'Нема' : '1') + ' изабраних редова.',
+      rows > 0
+        ? rows +
+          ' ' +
+          plurals(rows, ['изабрани ред', 'изабрана реда', 'изабраних редова']) +
+          '.'
+        : 'Нема изабраних редова.',
     recordsPerPage: 'Редова по страници:',
     allRows: 'Све',
     pagination: (start, end, total) => start + '-' + end + ' од ' + total,
