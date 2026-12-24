@@ -118,8 +118,8 @@ function parseShortcut(shortcut) {
     combo[getModifierFlag(modifier)] = true
   }
 
-  // the key can be a modifier itself ("Shift"), which then also shows
-  // up as pressed on the event
+  // the key can be a modifier itself ("Shift"); its own flag is set here,
+  // but matches() does not compare it
   const asModifier = modifierAliases[combo.key]
 
   if (asModifier !== void 0) {
@@ -174,12 +174,17 @@ function isTypingTarget(el) {
 }
 
 function matches(combo, evt, key, code) {
+  if (combo.key !== key && combo.key !== code) return false
+
+  // the event of a modifier key has its own flag on for keydown and off
+  // for keyup, so only the other modifiers tell something
+  const own = modifierAliases[key]
+
   return (
-    combo.ctrl === evt.ctrlKey &&
-    combo.alt === evt.altKey &&
-    combo.meta === evt.metaKey &&
-    (combo.anyShift || combo.shift === evt.shiftKey) &&
-    (combo.key === key || combo.key === code)
+    (own === 'ctrl' || combo.ctrl === evt.ctrlKey) &&
+    (own === 'alt' || combo.alt === evt.altKey) &&
+    (own === 'meta' || combo.meta === evt.metaKey) &&
+    (own === 'shift' || combo.anyShift || combo.shift === evt.shiftKey)
   )
 }
 
