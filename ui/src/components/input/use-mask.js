@@ -441,13 +441,11 @@ export default function useMask(
   // A padded reverse position with no token to check against stays data
   function getDataCharTester(str, dataLen) {
     const strLen = str.length,
-      localMaskMarked = props.reverseFillMask
-        ? getPaddedMaskMarked(strLen)
-        : maskMarked,
-      defOffset = props.reverseFillMask ? computedMask.length - strLen : 0,
+      localMaskMarked = getRenderedLayout(strLen),
+      defOffset = maskReversed ? computedMask.length - strLen : 0,
       // fillWithMask appends the padding, or prepends it when reverse filling
-      fillFrom = props.reverseFillMask ? 0 : Math.min(dataLen, strLen),
-      fillTo = props.reverseFillMask ? strLen - dataLen : strLen
+      fillFrom = maskReversed ? 0 : Math.min(dataLen, strLen),
+      fillTo = maskReversed ? strLen - dataLen : strLen
 
     return i => {
       if (localMaskMarked[i] !== MARKER || (i >= fillFrom && i < fillTo)) {
@@ -520,12 +518,15 @@ export default function useMask(
     }
 
     // Update here so unmask uses the original fillChar
-    const oldMaskMarked = maskMarked
+    const wasMasked = maskMarked.length !== 0
     if (updateMaskInternalsFlag === true) updateMaskInternals()
 
-    // the data may contain the literals of another mask, but not those of
-    // the mask it was just read from
-    const preMasked = maskValue(unmasked, maskMarked !== oldMaskMarked),
+    // text that had no mask yet may already contain the literals (#18128),
+    // while the data of a masked value never does
+    const preMasked = maskValue(
+        unmasked,
+        updateMaskInternalsFlag === true && !wasMasked
+      ),
       masked = props.fillMask !== false ? fillWithMask(preMasked) : preMasked,
       maskedDataLen = preMasked.length,
       changed = innerValue.value !== masked,
@@ -1093,13 +1094,8 @@ export default function useMask(
       : maskMarked
 
     if (hasMaskLiterals(str, layout)) {
-      const data = getMaskedData(str, layout)
-      if (fitsTokens(data)) return data
-
-      if (props.fillMask !== false) {
-        const unfilled = stripFillChars(data)
-        if (fitsTokens(unfilled)) return unfilled
-      }
+      const data = trimToTokens(getMaskedData(str, layout))
+      if (data !== null) return data
     }
 
     return unmaskValue(val)
@@ -1113,18 +1109,23 @@ export default function useMask(
       : computedUnmask(val)
   }
 
-  // a model value does not tell where its padding starts
-  function stripFillChars(data) {
-    let start = 0,
-      end = data.length
+  // A model value does not tell where its padding starts, and a fill char
+  // may be data too, so drop only as much of it as the tokens do not accept
+  function trimToTokens(data) {
+    while (!fitsTokens(data)) {
+      const reverse = props.reverseFillMask
 
-    if (props.reverseFillMask) {
-      while (data[start] === maskFillChar) start++
-    } else {
-      while (end > 0 && data[end - 1] === maskFillChar) end--
+      if (
+        props.fillMask === false ||
+        data.at(reverse ? 0 : -1) !== maskFillChar
+      ) {
+        return null
+      }
+
+      data = reverse ? data.slice(1) : data.slice(0, -1)
     }
 
-    return data.slice(start, end)
+    return data
   }
 
   // undoes fillWithMask: keeps only the `dataLen` chars the value had

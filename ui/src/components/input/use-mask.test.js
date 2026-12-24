@@ -1132,6 +1132,67 @@ describe('[useMask API]', () => {
         expect(emit).toHaveBeenCalledWith('update:modelValue', '123')
       })
 
+      test('keeps the data when a mask takes over whose literals it equals', async () => {
+        const { mask, props } = createMask({
+          mask: '##',
+          modelValue: '20',
+          unmaskedValue: true
+        })
+
+        props.mask = '20##'
+        await nextTick()
+        expect(mask.innerValue.value).toBe('2020')
+      })
+
+      test('skips the literals of plain text when it gets a mask (#18128)', async () => {
+        const { mask, props } = createMask({ modelValue: '12/12/2023' })
+
+        props.mask = '##/##/####'
+        await nextTick()
+        expect(mask.innerValue.value).toBe('12/12/2023')
+      })
+
+      test.each([
+        [false, '1234'],
+        [true, '1234']
+      ])(
+        'keeps typing into the overflow of a reverse mask that starts with a literal (fill-mask %s)',
+        (fillMask, expected) => {
+          const { mask, input, emitValue } = createMask({
+            mask: '(##',
+            reverseFillMask: true,
+            unmaskedValue: true,
+            fillMask
+          })
+
+          for (const char of '1234') {
+            mask.updateMaskValue(input.value + char, false, 'insertText')
+          }
+
+          expect(input.value).toBe(expected)
+          expect(emitValue).toHaveBeenLastCalledWith(expected, true)
+        }
+      )
+
+      test.each([
+        ['#S', false],
+        ['S#', true]
+      ])(
+        'drops only the padding a token refuses from the model of %s',
+        async (mask, reverseFillMask) => {
+          const { props, emitValue } = createMask({
+            mask,
+            modelValue: '00',
+            fillMask: '0',
+            reverseFillMask
+          })
+
+          props.unmaskedValue = true
+          await nextTick()
+          expect(emitValue).toHaveBeenLastCalledWith('0', true)
+        }
+      )
+
       test.each([
         ['20##', '200_', '_'],
         ['20##', '20__', '_'],
