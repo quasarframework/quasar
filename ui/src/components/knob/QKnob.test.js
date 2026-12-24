@@ -261,6 +261,14 @@ describe('[QKnob API]', () => {
         expect(svg.$style('transform')).not.toBe(initial)
         expect(svg.$style('transform')).toContain('-45deg')
       })
+
+      test('offsets the picked value by the same angle', async () => {
+        const wrapper = mountKnob({ min: 0, max: 360, angle: 270 })
+
+        await clickAtHalfTurn(wrapper)
+
+        expect(wrapper.emitted('update:modelValue')).toStrictEqual([[270]])
+      })
     })
 
     describe('[(prop)show-value]', () => {
@@ -430,6 +438,19 @@ describe('[QKnob API]', () => {
       const updates = wrapper.emitted('update:modelValue')
       expect(updates).toHaveLength(1)
       expect(wrapper.emitted('change')).toStrictEqual([updates[0]])
+    })
+
+    test('half a turn picks the middle of the range under RTL', async () => {
+      const wrapper = mountKnob({ min: 0, max: 360 })
+      wrapper.vm.$q.lang.rtl = true
+
+      try {
+        await clickAtHalfTurn(wrapper)
+
+        expect(wrapper.emitted('update:modelValue')).toStrictEqual([[180]])
+      } finally {
+        wrapper.vm.$q.lang.rtl = false
+      }
     })
 
     test('change belongs to user adjustments alone', async () => {
