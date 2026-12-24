@@ -201,6 +201,20 @@ describe('[useKeyboardShortcut API]', () => {
         expect(handler).toHaveBeenCalledOnce()
       })
 
+      test('accepts the "code" of a modifier as the key', () => {
+        const handler = vi.fn()
+        mountShortcut('ShiftRight', handler)
+
+        press('Shift', { code: 'ShiftLeft', shiftKey: true })
+        expect(handler).not.toHaveBeenCalled()
+
+        press('Shift', { code: 'ShiftRight', shiftKey: true, ctrlKey: true })
+        expect(handler).not.toHaveBeenCalled()
+
+        press('Shift', { code: 'ShiftRight', shiftKey: true })
+        expect(handler).toHaveBeenCalledTimes(1)
+      })
+
       test('fires once for the first matching alias', () => {
         const handler = vi.fn()
         mountShortcut(['Mod+K', 'Ctrl+K', 'Meta+K'], handler)
@@ -338,6 +352,24 @@ describe('[useKeyboardShortcut API]', () => {
 
         press('Escape', {}, document.body, 'keyup')
         expect(handler).toHaveBeenCalledOnce()
+      })
+
+      test('fires when a modifier is released with the "keyup" option', () => {
+        const handler = vi.fn()
+        mountShortcut(['Shift', 'Ctrl+Alt'], handler, { keyup: true })
+
+        // a released modifier no longer shows up as pressed on its event
+        press('Shift', {}, document.body, 'keyup')
+        expect(handler).toHaveBeenCalledTimes(1)
+        expect(handler.mock.lastCall[1]).toBe('Shift')
+
+        press('Alt', { ctrlKey: true }, document.body, 'keyup')
+        expect(handler).toHaveBeenCalledTimes(2)
+        expect(handler.mock.lastCall[1]).toBe('Ctrl+Alt')
+
+        press('Alt', {}, document.body, 'keyup')
+        press('Shift', { ctrlKey: true }, document.body, 'keyup')
+        expect(handler).toHaveBeenCalledTimes(2)
       })
 
       test('listens on the "target" option instead of window', () => {
