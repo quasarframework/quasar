@@ -51,7 +51,7 @@
             "direction": {
               "type": "String",
               "required": true,
-              "desc": "Direction of scroll",
+              "desc": "Direction of scroll along the watched axis; the dominant one when 'axis' is 'both'",
               "values": ["'up'", "'down'", "'left'", "'right'"]
             },
             "directionChanged": {

@@ -396,6 +396,39 @@ describe('[useScroll API]', () => {
         })
       })
 
+      test('takes the direction from the watched axis only', () => {
+        const vertical = mountTracker()
+
+        scrollTo(vertical.container, 50)
+        expect(vertical.scrollInflectionPoint.value).toStrictEqual({
+          top: 0,
+          left: 0
+        })
+
+        // not reported, but part of the next delta
+        scrollTo(vertical.container, 50, 200)
+        scrollTo(vertical.container, 60)
+        expect(vertical.scrollDelta.value).toStrictEqual({ top: 10, left: 200 })
+        expect(vertical.scrollDirection.value).toBe('down')
+        expect(vertical.scrollDirectionChanged.value).toBe(false)
+        expect(vertical.scrollInflectionPoint.value).toStrictEqual({
+          top: 0,
+          left: 0
+        })
+
+        scrollTo(vertical.container, 40, 0)
+        expect(vertical.scrollDirection.value).toBe('up')
+        expect(vertical.scrollDirectionChanged.value).toBe(true)
+
+        const horizontal = mountTracker({ axis: 'horizontal' })
+
+        scrollTo(horizontal.container, 200, 20)
+        expect(horizontal.scrollDirection.value).toBe('right')
+
+        scrollTo(horizontal.container, 0, 10)
+        expect(horizontal.scrollDirection.value).toBe('left')
+      })
+
       test('reports at most once per frame without a debounce', async () => {
         const onScroll = vi.fn()
         const { container, scrollPosition } = mountTracker({

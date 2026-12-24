@@ -105,14 +105,19 @@ export default function useScroll(options) {
       return
     }
 
-    const newDirection =
-      Math.abs(deltaTop) >= Math.abs(deltaLeft)
-        ? deltaTop < 0
-          ? 'up'
-          : 'down'
-        : deltaLeft < 0
-          ? 'left'
-          : 'right'
+    // a single axis only has its own directions; the delta of the other one
+    // can be larger, as it adds up while nothing gets reported
+    const isVertical =
+      axis === 'both'
+        ? Math.abs(deltaTop) >= Math.abs(deltaLeft)
+        : axis === 'vertical'
+    const newDirection = isVertical
+      ? deltaTop < 0
+        ? 'up'
+        : 'down'
+      : deltaLeft < 0
+        ? 'left'
+        : 'right'
     const changed = dir !== newDirection
     const newPosition = { top: newTop, left: newLeft }
     const newDelta = { top: deltaTop, left: deltaLeft }

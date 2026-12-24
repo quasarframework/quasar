@@ -80,7 +80,7 @@ function useScroll(
 }
 ```
 
-The reactive state mirrors the details that QScrollObserver emits (and that `onScroll` receives): `scrollPosition`, `scrollDelta` and `scrollInflectionPoint` are Objects with `top` and `left` offsets (in pixels), `scrollDirection` is the direction of the last scroll and `scrollDirectionChanged` tells whether that last scroll reversed the direction.
+The reactive state mirrors the details that QScrollObserver emits (and that `onScroll` receives): `scrollPosition`, `scrollDelta` and `scrollInflectionPoint` are Objects with `top` and `left` offsets (in pixels), `scrollDirection` is the direction of the last scroll along the watched `axis` (the dominant one for `'both'`) and `scrollDirectionChanged` tells whether that last scroll reversed the direction.
 
 ## Which container gets tracked
 
