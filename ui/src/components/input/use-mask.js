@@ -183,7 +183,7 @@ export default function useMask(
       } else if (hasMask.value) {
         // hasMask still describes the OLD state here; innerValue may
         // carry fill padding that holds no data
-        const val = unmaskValue(
+        const val = getMaskedData(
           stripFillPadding(innerValue.value, innerValueDataLen)
         )
         updateMaskInternals()
@@ -218,7 +218,7 @@ export default function useMask(
     updateMaskInternals()
 
     if (hasMask.value) {
-      const masked = maskValue(unmaskValue(props.modelValue))
+      const masked = maskValue(unmaskModelValue(props.modelValue))
 
       innerValueDataLen = masked.length
       return props.fillMask !== false ? fillWithMask(masked) : masked
@@ -451,7 +451,14 @@ export default function useMask(
     return count
   }
 
-  function updateMaskValue(rawVal, updateMaskInternalsFlag, inputType) {
+  // `isModelValue` tells a value of the model apart from the content of the
+  // native input
+  function updateMaskValue(
+    rawVal,
+    updateMaskInternalsFlag,
+    inputType,
+    isModelValue
+  ) {
     const inp = inputRef.value,
       end = inp?.selectionEnd ?? 0,
       endReverse = inp === null ? 0 : inp.value.length - end,
@@ -465,7 +472,9 @@ export default function useMask(
               rawVal,
               inputType
             )
-          : unmaskValue(rawVal)
+          : isModelValue === true
+            ? unmaskModelValue(rawVal)
+            : unmaskValue(rawVal)
 
     // An internals rebuild (mask/fill props changed) can shift the layout
     // arbitrarily, so the caret cannot keep its raw offset; remember how
@@ -609,12 +618,11 @@ export default function useMask(
       })
     }
 
-    // unmask the value BEFORE fillWithMask padded it: the padding carries
-    // no data, and unmaskValue cannot drop it on its own once a fill char
-    // satisfies a token (fill-mask="0" against "#" reported "1" as
-    // "10000"). Re-unmasking rather than reusing `unmasked` keeps the
-    // token transforms and the overflow truncation maskValue applied
-    const val = props.unmaskedValue ? unmaskValue(preMasked) : masked
+    // read the data from the value BEFORE fillWithMask padded it: the
+    // padding carries no data, but may satisfy a token (fill-mask="0"
+    // against "#" reported "1" as "10000"). Not reusing `unmasked` keeps
+    // the token transforms and the overflow truncation maskValue applied
+    const val = props.unmaskedValue ? getMaskedData(preMasked) : masked
 
     if (
       String(props.modelValue) !== val &&
@@ -992,6 +1000,72 @@ export default function useMask(
     }
 
     return before + inserted + after
+  }
+
+  function getLayout(size) {
+    return props.reverseFillMask ? getPaddedMaskMarked(size) : maskMarked
+  }
+
+  // The data of a value rendered by maskValue (without the fill padding).
+  // Its layout is known, so a data char that equals a mask literal (the
+  // "0" of mask "20##") cannot be mistaken for it, as in unmaskValue
+  function getMaskedData(str) {
+    const layout = getLayout(str.length)
+
+    let data = ''
+    for (let i = 0; i < str.length; i++) {
+      if (layout[i] === MARKER) data += str[i]
+    }
+
+    return data
+  }
+
+  function hasMaskLiterals(str) {
+    const layout = getLayout(str.length)
+
+    for (let i = 0; i < str.length; i++) {
+      if (layout[i] !== MARKER && layout[i] !== str[i]) return false
+    }
+
+    return true
+  }
+
+  function fitsTokens(data) {
+    const tokenDefs = computedMask.filter(
+        maskDef => typeof maskDef !== 'string'
+      ),
+      // reverse filling starts at the end, and the first token takes
+      // everything that is left
+      offset = props.reverseFillMask ? tokenDefs.length - data.length : 0
+
+    for (let i = 0; i < data.length; i++) {
+      const maskDef =
+        tokenDefs[props.reverseFillMask ? Math.max(0, offset + i) : i]
+
+      if (maskDef === void 0 || !maskDef.test(data[i])) return false
+    }
+
+    return true
+  }
+
+  // The model holds either data only ("unmasked-value") or a masked value,
+  // but both props accept both. Take it for what it should be as long as it
+  // fits the mask, and only guess (unmaskValue) when it does not
+  function unmaskModelValue(val) {
+    if (typeof val !== 'string' && typeof val !== 'number') {
+      return unmaskValue(val)
+    }
+
+    const str = String(val)
+
+    if (props.unmaskedValue && fitsTokens(str)) return str
+
+    if (hasMaskLiterals(str)) {
+      const data = getMaskedData(str)
+      if (fitsTokens(data)) return data
+    }
+
+    return unmaskValue(val)
   }
 
   function unmaskValue(val) {

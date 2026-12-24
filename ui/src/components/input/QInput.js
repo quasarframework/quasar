@@ -223,7 +223,7 @@ export default /*#__PURE__*/ createComponent({
             if (String(v) === emitCachedValue) return
           }
 
-          updateMaskValue(v)
+          updateMaskValue(v, false, void 0, true)
         } else if (innerValue.value !== v) {
           innerValue.value = v
 

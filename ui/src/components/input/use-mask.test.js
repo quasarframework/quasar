@@ -1000,6 +1000,86 @@ describe('[useMask API]', () => {
         expect(emitValue).toHaveBeenCalledExactlyOnceWith('1', true)
       })
 
+      test.each([
+        ['20##', '02', '2002'],
+        ['20##', '20', '2020'],
+        ['##:#0', '120', '12:00'],
+        ['AA2-###', 'AB22', 'AB2-22'],
+        ['#.##0', '120', '1.200', { reverseFillMask: true }],
+        ['S/##)', '95', '_/95)', { reverseFillMask: true, fillMask: true }]
+      ])(
+        'keeps data equal to a literal of %s in the unmasked value',
+        (mask, data, masked, props) => {
+          const typed = createMask({ mask, unmaskedValue: true, ...props })
+
+          for (const char of data) {
+            typed.mask.updateMaskValue(
+              typed.input.value + char,
+              false,
+              'insertText'
+            )
+          }
+
+          expect(typed.input.value).toBe(masked)
+          expect(typed.emitValue).toHaveBeenLastCalledWith(data, true)
+
+          // the reported value renders the same when it comes back
+          const initial = createMask({
+            mask,
+            unmaskedValue: true,
+            modelValue: data,
+            ...props
+          })
+          expect(initial.mask.innerValue.value).toBe(masked)
+
+          initial.mask.updateMaskValue('', false, void 0, true)
+          initial.mask.updateMaskValue(data, false, void 0, true)
+          expect(initial.mask.innerValue.value).toBe(masked)
+        }
+      )
+
+      test('still accepts a masked model with "unmasked-value"', () => {
+        const { mask } = createMask({
+          modelValue: '2024',
+          mask: '20##',
+          unmaskedValue: true
+        })
+        expect(mask.innerValue.value).toBe('2024')
+
+        mask.updateMaskValue('2031', false, void 0, true)
+        expect(mask.innerValue.value).toBe('2031')
+      })
+
+      test.each([
+        ['20##', '2002'],
+        ['20##', '2020'],
+        ['##:#0', '12:00'],
+        ['00##', '0007'],
+        ['#.##0', '1.200', { reverseFillMask: true }]
+      ])(
+        'shows a masked model of %s with data equal to a literal as it is',
+        (mask, masked, props) => {
+          const initial = createMask({ mask, modelValue: masked, ...props })
+          expect(initial.mask.innerValue.value).toBe(masked)
+
+          const updated = createMask({ mask, ...props })
+          updated.mask.updateMaskValue(masked, false, void 0, true)
+          expect(updated.mask.innerValue.value).toBe(masked)
+        }
+      )
+
+      test('gives data equal to a literal back when the mask goes away', async () => {
+        const { props, emit } = createMask({
+          modelValue: '2002',
+          mask: '20##'
+        })
+
+        props.mask = void 0
+        await nextTick()
+
+        expect(emit).toHaveBeenCalledWith('update:modelValue', '02')
+      })
+
       test('stays quiet when the value did not really change', () => {
         const { mask, emitValue } = createMask({
           modelValue: '123-45',
