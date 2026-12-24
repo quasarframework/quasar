@@ -27,7 +27,8 @@ const commonPropsName = Object.keys(useCircularCommonProps)
 
 // a full turn has 360 degrees, so 360 is the same angle as 0
 function normalizeAngle(angle) {
-  return ((angle % 360) + 360) % 360
+  const value = angle % 360
+  return value < 0 ? value + 360 : value
 }
 
 export default /*#__PURE__*/ createComponent({
