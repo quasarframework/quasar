@@ -64,16 +64,16 @@ function mockDateInTimezone(timeZone) {
       )
     }
 
-    #setLocal({ day, minute }) {
+    #setLocal({ year, month, day, hour, minute, second }) {
       const local = this.#local()
       return this.setTime(
         toTimestamp(
-          local.getUTCFullYear(),
-          local.getUTCMonth(),
+          year ?? local.getUTCFullYear(),
+          month ?? local.getUTCMonth(),
           day ?? local.getUTCDate(),
-          local.getUTCHours(),
+          hour ?? local.getUTCHours(),
           minute ?? local.getUTCMinutes(),
-          local.getUTCSeconds(),
+          second ?? local.getUTCSeconds(),
           local.getUTCMilliseconds()
         )
       )
@@ -116,12 +116,28 @@ function mockDateInTimezone(timeZone) {
       return this.getUTCMilliseconds()
     }
 
+    setFullYear(year) {
+      return this.#setLocal({ year })
+    }
+
+    setMonth(month) {
+      return this.#setLocal({ month })
+    }
+
     setDate(day) {
       return this.#setLocal({ day })
     }
 
+    setHours(hour) {
+      return this.#setLocal({ hour })
+    }
+
     setMinutes(minute) {
       return this.#setLocal({ minute })
+    }
+
+    setSeconds(second) {
+      return this.#setLocal({ second })
     }
   }
 
@@ -751,6 +767,10 @@ describe('[date API]', () => {
     })
 
     describe('[(function)addToDate]', () => {
+      afterEach(() => {
+        vi.unstubAllGlobals()
+      })
+
       test('adds units, clamps the month, and preserves its inputs', () => {
         const original = new Date(2024, 0, 31, 10, 20, 30, 400)
         const mod = { months: 1, days: 1, hours: 2 }
@@ -760,9 +780,42 @@ describe('[date API]', () => {
         expect(original).toStrictEqual(new Date(2024, 0, 31, 10, 20, 30, 400))
         expect(mod).toStrictEqual({ months: 1, days: 1, hours: 2 })
       })
+
+      test.each([
+        // first and second pass of the repeated hour
+        ['2026-11-01T05:30:00.000Z', { minutes: 60 }],
+        ['2026-11-01T05:30:00.000Z', { hours: 1 }],
+        ['2026-11-01T06:30:00.000Z', { hours: 1, minutes: 1 }],
+        ['2026-11-01T06:30:00.000Z', { minutes: 1 }],
+        ['2026-11-01T06:30:00.000Z', { seconds: 10 }]
+      ])(
+        'adds the exact duration around a DST switch (%s + %o)',
+        (value, mod) => {
+          mockDateInTimezone('America/New_York')
+          const { hours = 0, minutes = 0, seconds = 0 } = mod
+
+          expect(date.addToDate(new Date(value), mod).getTime()).toBe(
+            Date.parse(value) + (hours * 3600 + minutes * 60 + seconds) * 1000
+          )
+        }
+      )
+
+      test('keeps the time of day when adding days across a DST switch', () => {
+        mockDateInTimezone('America/New_York')
+
+        expect(
+          date
+            .addToDate(new Date('2026-10-31T16:00:00.000Z'), { days: 1 })
+            .toISOString()
+        ).toBe('2026-11-01T17:00:00.000Z')
+      })
     })
 
     describe('[(function)subtractFromDate]', () => {
+      afterEach(() => {
+        vi.unstubAllGlobals()
+      })
+
       test('subtracts units, clamps the month, and preserves its inputs', () => {
         const original = new Date(2024, 2, 31, 10, 20, 30, 400)
         const mod = { month: 1, day: 1, hour: 2 }
@@ -771,6 +824,18 @@ describe('[date API]', () => {
         expect(result).toStrictEqual(new Date(2024, 1, 28, 8, 20, 30, 400))
         expect(original).toStrictEqual(new Date(2024, 2, 31, 10, 20, 30, 400))
         expect(mod).toStrictEqual({ month: 1, day: 1, hour: 2 })
+      })
+
+      test('subtracts the exact duration around a DST switch', () => {
+        mockDateInTimezone('America/New_York')
+
+        expect(
+          date
+            .subtractFromDate(new Date('2026-11-01T06:30:00.000Z'), {
+              minutes: 1
+            })
+            .toISOString()
+        ).toBe('2026-11-01T06:29:00.000Z')
       })
     })
 

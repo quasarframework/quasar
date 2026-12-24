@@ -168,6 +168,9 @@ The object literal provided can contain the following keys (all are optional):
 | `month(s)`        | for a duration in months       |
 | `year(s)`         | for a duration in years        |
 
+> [!NOTE]
+> Hours and smaller units are exact durations. Days, months and years keep the local time of day, even when a daylight saving time switch happens in between.
+
 ### Set date/time
 
 To set a specified unit(s) of date/time:
