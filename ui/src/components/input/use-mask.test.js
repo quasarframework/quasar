@@ -1080,6 +1080,76 @@ describe('[useMask API]', () => {
         expect(emit).toHaveBeenCalledWith('update:modelValue', '02')
       })
 
+      test('reads the old value in its own direction when the mask goes away', async () => {
+        const { props, emit } = createMask({
+          modelValue: '1:23',
+          mask: '##:##',
+          reverseFillMask: true
+        })
+
+        props.mask = void 0
+        props.reverseFillMask = false
+        await nextTick()
+
+        expect(emit).toHaveBeenCalledExactlyOnceWith('update:modelValue', '123')
+      })
+
+      test.each([
+        ['fillMask', true, '2002', '2002'],
+        ['fillMask', true, '200', '200_'],
+        ['unmaskedValue', true, '2002', '2002'],
+        [
+          'maskTokens',
+          { x: { pattern: '[0-9]', negate: '[^0-9]' } },
+          '2002',
+          '2002'
+        ],
+        ['mask', '##-##', '2002', '02-']
+      ])(
+        'keeps data equal to a literal when "%s" changes to %o',
+        async (prop, value, modelValue, expected) => {
+          const { mask, props } = createMask({ mask: '20##', modelValue })
+
+          props[prop] = value
+          await nextTick()
+
+          expect(mask.innerValue.value).toBe(expected)
+        }
+      )
+
+      test('keeps the overflow of a reverse mask that starts with a literal', async () => {
+        const { mask, props, emit, emitValue } = createMask({
+          mask: '(##',
+          reverseFillMask: true,
+          unmaskedValue: true
+        })
+
+        mask.updateMaskValue('123', false, 'insertFromPaste')
+        expect(emitValue).toHaveBeenLastCalledWith('123', true)
+
+        props.mask = void 0
+        await nextTick()
+        expect(emit).toHaveBeenCalledWith('update:modelValue', '123')
+      })
+
+      test.each([
+        ['20##', '200_', '_'],
+        ['20##', '20__', '_'],
+        ['00##', '000*', '*'],
+        ['0/##0', '0/_10', '_', true]
+      ])(
+        'shows the padded model of %s (%s) as it is',
+        (mask, modelValue, fillMask, reverseFillMask = false) => {
+          const { mask: control } = createMask({
+            mask,
+            modelValue,
+            fillMask,
+            reverseFillMask
+          })
+          expect(control.innerValue.value).toBe(modelValue)
+        }
+      )
+
       test('stays quiet when the value did not really change', () => {
         const { mask, emitValue } = createMask({
           modelValue: '123-45',
