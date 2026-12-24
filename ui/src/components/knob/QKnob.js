@@ -12,11 +12,7 @@ import TouchPan from '../../directives/touch-pan/TouchPan.js'
 
 import { createComponent } from '../../utils/private.create/create.js'
 import { position, stopAndPrevent } from '../../utils/event/event.js'
-import {
-  between,
-  getDecimalsCount,
-  normalizeToInterval
-} from '../../utils/format/format.js'
+import { between, getDecimalsCount } from '../../utils/format/format.js'
 
 import useQuasar from '../../composables/use-quasar/use-quasar.js'
 import {
@@ -28,6 +24,12 @@ import { useCircularCommonProps } from '../circular-progress/circular-progress.j
 // PGDOWN, LEFT, DOWN, PGUP, RIGHT, UP
 const keyCodes = [34, 37, 40, 33, 39, 38]
 const commonPropsName = Object.keys(useCircularCommonProps)
+
+// a full turn has 360 degrees, so 360 is the same angle as 0
+function normalizeAngle(angle) {
+  const value = angle % 360
+  return value < 0 ? value + 360 : value
+}
 
 export default /*#__PURE__*/ createComponent({
   name: 'QKnob',
@@ -249,9 +251,9 @@ export default /*#__PURE__*/ createComponent({
       }
 
       if ($q.lang.rtl) {
-        angle = normalizeToInterval(-angle - props.angle, 0, 360)
+        angle = normalizeAngle(-angle - props.angle)
       } else if (props.angle) {
-        angle = normalizeToInterval(angle - props.angle, 0, 360)
+        angle = normalizeAngle(angle - props.angle)
       }
 
       if (props.reverse) angle = 360 - angle
