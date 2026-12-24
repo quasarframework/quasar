@@ -1,11 +1,17 @@
 import { isDate } from '../is/is.js'
-import { capitalize, pad } from '../format/format.js'
+import { pad } from '../format/format.js'
 import { jalaaliMonthLength } from './private.persian.js'
 import Lang, { defaultLang } from '../../plugins/lang/Lang.js'
 
 const MILLISECONDS_IN_DAY = 86_400_000,
   MILLISECONDS_IN_HOUR = 3_600_000,
   MILLISECONDS_IN_MINUTE = 60_000,
+  unitDuration = {
+    hours: MILLISECONDS_IN_HOUR,
+    minutes: MILLISECONDS_IN_MINUTE,
+    seconds: 1000,
+    milliseconds: 1
+  },
   defaultMask = 'YYYY-MM-DDTHH:mm:ss.SSSZ',
   token =
     /\[((?:[^\]\\]|\\]|\\)*)\]|do|d{1,4}|Mo|M{1,4}|m{1,2}|wo|w{1,2}|Qo|Do|DDDo|D{1,4}|YY(?:YY)?|GG(?:GG)?|H{1,2}|h{1,2}|s{1,2}|S{1,3}|Z{1,2}|a{1,2}|[AQExX]/g,
@@ -355,9 +361,10 @@ function getChange(date, rawMod, sign) {
         ? applyYearMonthDayChange(d, mod, sign) // removes year/month/day
         : d
 
+  // a duration moves the instant itself: going through the local time
+  // parts would jump to the other pass of an hour repeated by a DST switch
   for (const key in mod) {
-    const op = capitalize(key)
-    t[`set${op}`](t[`get${op}`]() + sign * mod[key])
+    t.setTime(t.getTime() + sign * mod[key] * unitDuration[key])
   }
 
   return t
