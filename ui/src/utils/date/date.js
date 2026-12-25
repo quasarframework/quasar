@@ -710,9 +710,24 @@ export function getDayOfWeek(date) {
   return dow === 0 ? 7 : dow
 }
 
+function createLocalDate(year, month, day) {
+  const date = new Date(year, month, day)
+
+  // The multi-argument Date constructor maps years 0-99 to 1900-1999.
+  if (year >= 0 && year < 100) {
+    date.setFullYear(year, month, day)
+  }
+
+  return date
+}
+
 function getISOWeekThursday(date) {
   // Remove time components of date
-  const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const thursday = createLocalDate(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  )
 
   // Change date to Thursday same week
   thursday.setDate(thursday.getDate() - ((thursday.getDay() + 6) % 7) + 3)
@@ -725,7 +740,7 @@ export function getWeekOfYear(date) {
 
   // Take January 4th as it is always in week 1 (see ISO 8601)
   const firstThursday = getISOWeekThursday(
-    new Date(thursday.getFullYear(), 0, 4)
+    createLocalDate(thursday.getFullYear(), 0, 4)
   )
 
   // Check if daylight-saving-time-switch occurred and correct for it

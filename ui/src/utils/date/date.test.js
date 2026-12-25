@@ -147,6 +147,8 @@ describe('[date API]', () => {
       })
 
       test.each([
+        [new Date('0004-02-29T12:00:00'), 9],
+        [new Date('0099-12-31T12:00:00'), 53],
         [new Date(2020, 11, 31, 12), 53],
         [new Date(2021, 0, 1, 12), 53],
         [new Date(2021, 0, 4, 12), 1],
@@ -158,6 +160,8 @@ describe('[date API]', () => {
 
     describe('[(function)getISOWeekYear]', () => {
       test.each([
+        [new Date('0099-12-31T12:00:00'), 99],
+        [new Date('0100-01-01T12:00:00'), 99],
         [new Date(2020, 11, 31, 12), 2020], // week 53 of 2020
         [new Date(2021, 0, 1, 12), 2020], // week 53 of 2020
         [new Date(2021, 0, 4, 12), 2021], // week 1 of 2021
