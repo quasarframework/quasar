@@ -43,7 +43,7 @@ export default function cloneDeep(data, hash = new WeakMap()) {
     })
   } else if (data instanceof Map) {
     data.forEach((val, key) => {
-      result.set(key, cloneDeep(val, hash))
+      result.set(cloneDeep(key, hash), cloneDeep(val, hash))
     })
   }
 

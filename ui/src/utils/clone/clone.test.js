@@ -77,6 +77,21 @@ describe('[clone API]', () => {
 
         expect(result).not.toBe(map)
       })
+
+      test('clone(Map) with object keys', () => {
+        const key = { id: 1 }
+        const map = new Map([[key, { value: 2 }]])
+        const result = clone(map)
+        const [clonedKey] = result.keys()
+
+        expect(clonedKey).toStrictEqual(key)
+
+        expect(clonedKey).not.toBe(key)
+
+        clonedKey.id = 99
+
+        expect(key.id).toBe(1)
+      })
     })
   })
 })
