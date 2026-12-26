@@ -24,12 +24,12 @@ export default {
     collapse: label => (label ? `Tolestu "${label}"` : 'Tolestu')
   },
   date: {
-    days: 'Igandea_Astelehena_Astearte_Asteazkena_Osteguna_Ostirala_Larunbata'.split(
+    days: 'Igandea_Astelehena_Asteartea_Asteazkena_Osteguna_Ostirala_Larunbata'.split(
       '_'
     ),
     daysShort: 'Iga_Ast_Asr_Asz_Ost_Osr_Lar'.split('_'),
     months:
-      'Urtarrila_Otsaila_Martxoa_Apirila_Maiatza_Ekaina_Uztailea_Abuztua_Iraila_Urria_Azaroa_Abendua'.split(
+      'Urtarrila_Otsaila_Martxoa_Apirila_Maiatza_Ekaina_Uztaila_Abuztua_Iraila_Urria_Azaroa_Abendua'.split(
         '_'
       ),
     monthsShort: 'Urt_Ots_Mar_Api_Mai_Eka_Uzt_Abu_Ira_Urr_Aza_Abe'.split('_'),
