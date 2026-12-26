@@ -65,7 +65,9 @@ export default function cloneDeep(data, hash = new WeakMap()) {
 
   hash.set(data, result)
 
-  if (Array.isArray(data)) {
+  if (Array.isArray(data) && result.length !== data.length) {
+    // writing even the same length throws when a custom array
+    // constructor froze the result
     result.length = data.length
   }
 

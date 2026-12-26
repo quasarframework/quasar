@@ -35,42 +35,62 @@ const nativeConversions = new Set([
 // rematched against a different counterpart; ordinary data keeps the
 // identical-first fast path without a cross-product scan.
 function hasCustomConversionDeep(value, visited = new WeakSet()) {
-  if (value === null || typeof value !== 'object' || visited.has(value)) {
-    return false
-  }
-  visited.add(value)
+  // iterative worklist: a deep ordinary-object chain must not
+  // overflow the stack when the scan runs over shared elements
+  const stack = [value]
 
-  if (
-    (typeof value.valueOf === 'function' &&
-      !nativeConversions.has(value.valueOf)) ||
-    (typeof value.toString === 'function' &&
-      !nativeConversions.has(value.toString))
-  ) {
-    return true
-  }
+  while (stack.length !== 0) {
+    const current = stack.pop()
 
-  if (value.constructor === Map) {
-    for (const [key, entryValue] of value) {
-      if (
-        hasCustomConversionDeep(key, visited) ||
-        hasCustomConversionDeep(entryValue, visited)
-      ) {
-        return true
+    if (
+      current === null ||
+      typeof current !== 'object' ||
+      visited.has(current)
+    ) {
+      continue
+    }
+    visited.add(current)
+
+    if (
+      (typeof current.valueOf === 'function' &&
+        !nativeConversions.has(current.valueOf)) ||
+      (typeof current.toString === 'function' &&
+        !nativeConversions.has(current.toString))
+    ) {
+      return true
+    }
+
+    // traverse the same properties equality compares: Map/Set
+    // entries, array indexes (including non-enumerable and
+    // inherited ones, but no extra array properties), and own
+    // enumerable values of ordinary objects. Terminal types whose
+    // properties equality does not enumerate are not descended into.
+    if (current.constructor === Map) {
+      for (const [key, entryValue] of current) {
+        stack.push(key, entryValue)
+      }
+    } else if (current.constructor === Set) {
+      for (const entryValue of current) {
+        stack.push(entryValue)
+      }
+    } else if (current.constructor === Array) {
+      for (let i = 0; i < current.length; i++) {
+        stack.push(current[i])
+      }
+    } else if (
+      current.constructor !== Date &&
+      current.constructor !== RegExp &&
+      current.constructor !== ArrayBuffer &&
+      current.constructor !== DataView &&
+      !ArrayBuffer.isView(current)
+    ) {
+      for (const entryValue of Object.values(current)) {
+        stack.push(entryValue)
       }
     }
-    return false
   }
 
-  if (value.constructor === Set) {
-    for (const entryValue of value) {
-      if (hasCustomConversionDeep(entryValue, visited)) return true
-    }
-    return false
-  }
-
-  return Object.values(value).some(entryValue =>
-    hasCustomConversionDeep(entryValue, visited)
-  )
+  return false
 }
 
 function copySeen(seen) {
@@ -247,9 +267,13 @@ function compareObjects(a, b, seen) {
     // As with Sets below, non-transitive custom conversion can make
     // an identical key the wrong one to consume first; only then
     // retry over all entries, so ordinary Maps keep the fast path.
+    // one visited set for the whole scan, so a payload shared by
+    // many entries is traversed once, not once per entry
+    const scanVisited = new WeakSet()
     const conversionBearing = [...aEntries, ...bEntries].some(
       ([key, value]) =>
-        hasCustomConversionDeep(key) || hasCustomConversionDeep(value)
+        hasCustomConversionDeep(key, scanVisited) ||
+        hasCustomConversionDeep(value, scanVisited)
     )
 
     return (
@@ -297,8 +321,11 @@ function compareObjects(a, b, seen) {
     // Without custom conversion anywhere, equality is transitive and
     // the identical-first result above already stands; scanning for a
     // rematch would be a quadratic cross-product over ordinary data.
+    const scanVisited = new WeakSet()
     if (
-      ![...aValues, ...bValues].some(value => hasCustomConversionDeep(value))
+      ![...aValues, ...bValues].some(value =>
+        hasCustomConversionDeep(value, scanVisited)
+      )
     ) {
       return false
     }
@@ -337,12 +364,18 @@ function compareObjects(a, b, seen) {
     return a.source === b.source && a.flags === b.flags
   }
 
-  if (a.constructor === Date) {
+  if (
+    a.constructor === Date &&
+    a.valueOf === Date.prototype.valueOf &&
+    b.valueOf === Date.prototype.valueOf
+  ) {
     const aTime = a.getTime()
     const bTime = b.getTime()
     // two invalid Dates both have NaN time and count as equal, like
     // NaN itself below; otherwise a cloned Map with an invalid Date
-    // key would compare unequal to the original
+    // key would compare unequal to the original. A Date with a
+    // custom valueOf falls through to the conversion checks below,
+    // as it did before this branch existed.
     // oxlint-disable-next-line no-self-compare
     return aTime === bTime || (aTime !== aTime && bTime !== bTime)
   }
@@ -366,7 +399,15 @@ function compareObjects(a, b, seen) {
 
   for (i = length; i-- !== 0;) {
     const key = keys[i]
-    if (!isDeepEqual(a[key], b[key], seen)) return false
+    // the key must be an own property of b too: reading an inherited
+    // b[key] would make the comparison asymmetric, which the Set/Map
+    // structural matching above would expose
+    if (
+      !Object.prototype.hasOwnProperty.call(b, key) ||
+      !isDeepEqual(a[key], b[key], seen)
+    ) {
+      return false
+    }
   }
 
   return true

@@ -161,6 +161,19 @@ describe('[clone API]', () => {
         expect(0 in clonedSparse).toBe(false)
       })
 
+      test('clone preserves a frozen empty array subclass', () => {
+        class FrozenEmpty extends Array {
+          constructor() {
+            super()
+            Object.freeze(this)
+          }
+        }
+
+        const result = clone(new FrozenEmpty())
+        expect(result).toBeInstanceOf(FrozenEmpty)
+        expect(result.length).toBe(0)
+      })
+
       test('clone(Map) keeps subclass keys by identity', () => {
         class MyMap extends Map {}
         class MySet extends Set {}

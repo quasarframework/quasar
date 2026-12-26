@@ -209,6 +209,90 @@ describe('[is API]', () => {
         ).toBe(true)
       })
 
+      test('rematch scan follows equality traversal rules', () => {
+        const plain = { n: 1 }
+        const left = Object.assign(Object.create({ valueOf: () => 1 }), {
+          n: 1
+        })
+        const right = Object.assign(Object.create({ valueOf: () => 2 }), {
+          n: 1
+        })
+        // conversion hidden behind a non-enumerable array index is
+        // still seen, because array equality compares indexes
+        const wrap = value => {
+          const arr = []
+          Object.defineProperty(arr, '0', { value })
+          arr.length = 1
+          return arr
+        }
+        const sharedPlain = wrap(plain)
+        expect(
+          is.deepEqual(
+            new Set([sharedPlain, wrap(left)]),
+            new Set([sharedPlain, wrap(right)])
+          )
+        ).toBe(true)
+
+        // extra array properties are not read: array equality
+        // ignores them, so a throwing getter there must not throw
+        const shared = []
+        Object.defineProperty(shared, 'unused', {
+          enumerable: true,
+          get() {
+            throw new Error('must not be read')
+          }
+        })
+        expect(
+          is.deepEqual(
+            new Set([shared, { id: 1 }]),
+            new Set([shared, { id: 2 }])
+          )
+        ).toBe(false)
+        expect(
+          is.deepEqual(
+            new Map([
+              [shared, 1],
+              [{ id: 1 }, 1]
+            ]),
+            new Map([
+              [shared, 1],
+              [{ id: 2 }, 1]
+            ])
+          )
+        ).toBe(false)
+      })
+
+      test('rematch scan does not overflow on a deep shared chain', () => {
+        const deep = {}
+        let current = deep
+        for (let i = 0; i < 20000; i++) {
+          current.next = {}
+          current = current.next
+        }
+
+        expect(
+          is.deepEqual(new Set([deep, { id: 1 }]), new Set([deep, { id: 2 }]))
+        ).toBe(false)
+      })
+
+      test('ordinary-object equality is symmetric with inherited keys', () => {
+        const a = { x: 1 }
+        const b = Object.assign(Object.create({ x: 1 }), { z: 5 })
+
+        expect(is.deepEqual(a, b)).toBe(false)
+        expect(is.deepEqual(b, a)).toBe(false)
+        expect(is.deepEqual(new Set([a]), new Set([b]))).toBe(false)
+        expect(is.deepEqual(new Set([b]), new Set([a]))).toBe(false)
+      })
+
+      test('Date with a custom valueOf uses the conversion check', () => {
+        const custom = Object.assign(new Date(0), { valueOf: () => 1 })
+
+        expect(is.deepEqual(custom, new Date(0))).toBe(false)
+        expect(is.deepEqual(new Date(0), custom)).toBe(false)
+        expect(is.deepEqual(new Date(0), new Date(0))).toBe(true)
+      })
+
       test('rejects partially overlapping Sets with disjoint remainders', () => {
         const shared = Array.from({ length: 5000 }, (_, i) => ({ i }))
         const aSet = new Set([
