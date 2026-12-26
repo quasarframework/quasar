@@ -77,6 +77,37 @@ describe('[clone API]', () => {
 
         expect(result).not.toBe(map)
       })
+
+      test('clone(Map) with object keys', () => {
+        const key = { id: 1 }
+        const map = new Map([[key, { value: 2 }]])
+        const result = clone(map)
+        const [clonedKey] = result.keys()
+
+        expect(clonedKey).toStrictEqual(key)
+
+        expect(clonedKey).not.toBe(key)
+
+        clonedKey.id = 99
+
+        expect(key.id).toBe(1)
+      })
+
+      test('clone(Map) with function keys', () => {
+        const arrowKey = () => 42
+        const boundKey = (value => value + 1).bind(null, 41)
+        const map = new Map([
+          [arrowKey, 'arrow'],
+          [boundKey, 'bound']
+        ])
+        const result = clone(map)
+        const [clonedArrowKey, clonedBoundKey] = result.keys()
+
+        expect(clonedArrowKey).toBe(arrowKey)
+        expect(clonedArrowKey()).toBe(42)
+        expect(clonedBoundKey).toBe(boundKey)
+        expect(clonedBoundKey()).toBe(42)
+      })
     })
   })
 })

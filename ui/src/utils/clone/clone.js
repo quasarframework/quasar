@@ -1,7 +1,7 @@
 // adapted from https://stackoverflow.com/a/40294058
 
 export default function cloneDeep(data, hash = new WeakMap()) {
-  if (Object(data) !== data) return data
+  if (Object(data) !== data || typeof data === 'function') return data
   if (hash.has(data)) return hash.get(data)
 
   const result =
@@ -43,7 +43,7 @@ export default function cloneDeep(data, hash = new WeakMap()) {
     })
   } else if (data instanceof Map) {
     data.forEach((val, key) => {
-      result.set(key, cloneDeep(val, hash))
+      result.set(cloneDeep(key, hash), cloneDeep(val, hash))
     })
   }
 

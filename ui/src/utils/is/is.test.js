@@ -50,6 +50,11 @@ describe('[is API]', () => {
             [2, 'two']
           ])
         ],
+        [
+          'Map with object keys',
+          new Map([[{ id: 1 }, 'one']]),
+          new Map([[{ id: 1 }, 'one']])
+        ],
         ['Object', { a: true, b: false }, { a: true, b: false }],
         [
           'Deep object',
@@ -62,9 +67,42 @@ describe('[is API]', () => {
           [1, { a: true, b: { c: 1 } }],
           [1, { a: true, b: { c: 1 } }]
         ],
-        ['Set', new Set([1, 2, 3]), new Set([1, 2, 3])]
+        ['Set', new Set([1, 2, 3]), new Set([1, 2, 3])],
+        ['Set with objects', new Set([{ id: 1 }]), new Set([{ id: 1 }])]
       ])('deepEqual(%s) matching', (_, a, b) => {
         expect(is.deepEqual(a, b)).toBe(true)
+      })
+
+      test('distinguishes Maps and Sets by object key/element content', () => {
+        expect(
+          is.deepEqual(
+            new Map([[{ id: 1 }, 'one']]),
+            new Map([[{ id: 1 }, 'two']])
+          )
+        ).toBe(false)
+        expect(
+          is.deepEqual(
+            new Map([[{ id: 1 }, 'one']]),
+            new Map([[{ id: 2 }, 'one']])
+          )
+        ).toBe(false)
+
+        // structurally equal keys are matched with their own values
+        expect(
+          is.deepEqual(
+            new Map([
+              [{ id: 1 }, 'a'],
+              [{ id: 1 }, 'b']
+            ]),
+            new Map([
+              [{ id: 1 }, 'b'],
+              [{ id: 1 }, 'a']
+            ])
+          )
+        ).toBe(true)
+        expect(is.deepEqual(new Set([{ id: 1 }]), new Set([{ id: 2 }]))).toBe(
+          false
+        )
       })
 
       test.each([
