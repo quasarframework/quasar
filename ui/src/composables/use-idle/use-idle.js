@@ -96,11 +96,13 @@ export default function useIdle(options) {
       return
     }
 
-    setIdle(false)
     timer = setTimeout(() => {
       timer = null
       check()
     }, remaining)
+
+    // last, so that a stopIdle() or "disabled" from "onIdle" clears the timer
+    setIdle(false)
   }
 
   function onActivity() {
