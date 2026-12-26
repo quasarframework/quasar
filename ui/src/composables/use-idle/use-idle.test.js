@@ -358,6 +358,40 @@ describe('[useIdle API]', () => {
         expect(second).toHaveBeenCalledExactlyOnceWith(true)
       })
 
+      test('stays stopped when "onIdle" calls stopIdle() on the way back', () => {
+        const onIdle = vi.fn(value => {
+          if (value === false) stopIdle()
+        })
+        const { isIdle, stopIdle } = mountIdle({ timeout, onIdle })
+
+        vi.advanceTimersByTime(timeout)
+        activity()
+
+        expect(vi.getTimerCount()).toBe(0)
+        vi.advanceTimersByTime(timeout)
+        expect(isIdle.value).toBe(false)
+        expect(onIdle.mock.calls).toEqual([[true], [false]])
+      })
+
+      test('stays paused when "onIdle" disables it on the way back', () => {
+        const options = ref({
+          timeout,
+          onIdle: value => {
+            if (value === false) {
+              options.value = { ...options.value, disabled: true }
+            }
+          }
+        })
+        const { isIdle } = mountIdle(options)
+
+        vi.advanceTimersByTime(timeout)
+        activity()
+
+        expect(vi.getTimerCount()).toBe(0)
+        vi.advanceTimersByTime(timeout)
+        expect(isIdle.value).toBe(false)
+      })
+
       test('works outside of a component instance', () => {
         const { isIdle, stopIdle } = useIdle({ timeout })
 
