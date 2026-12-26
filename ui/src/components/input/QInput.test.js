@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { h } from 'vue'
+import { Transition, h, nextTick, ref } from 'vue'
 
 import QPopupProxy from '../popup-proxy/QPopupProxy.js'
 import QInput from './QInput.js'
@@ -2091,6 +2091,49 @@ describe('[QInput API]', () => {
   })
 
   describe('[Accessibility]', () => {
+    test('ignores mask navigation while the parent is leaving (#18668)', async () => {
+      const visible = ref(true)
+      const errors = []
+      let finishLeave
+      const transition = {
+        css: false,
+        onLeave(_, done) {
+          finishLeave = done
+        }
+      }
+      const wrapper = mount(
+        {
+          errorCaptured(error) {
+            errors.push(error)
+            return false
+          },
+          render: () =>
+            h(Transition, transition, () =>
+              visible.value
+                ? h('div', [h(QInput, { modelValue: '1234', mask: '##-##' })])
+                : null
+            )
+        },
+        { global: { stubs: { transition: false } } }
+      )
+      const input = wrapper.get('input').element
+      const pressRight = () =>
+        input.dispatchEvent(
+          new KeyboardEvent('keydown', { keyCode: 39, cancelable: true })
+        )
+
+      input.focus()
+      expect(pressRight()).toBe(false)
+      visible.value = false
+      await nextTick()
+
+      // Vue has cleared the input ref, but the leaving DOM still receives keys.
+      expect(document.activeElement).toBe(input)
+      expect(pressRight()).toBe(true)
+      finishLeave()
+      expect(errors).toEqual([])
+    })
+
     test('marks the native control invalid while in error state', () => {
       const wrapper = mountInput({ error: true })
 
