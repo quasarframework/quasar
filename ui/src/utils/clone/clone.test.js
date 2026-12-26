@@ -92,6 +92,22 @@ describe('[clone API]', () => {
 
         expect(key.id).toBe(1)
       })
+
+      test('clone(Map) with function keys', () => {
+        const arrowKey = () => 42
+        const boundKey = (value => value + 1).bind(null, 41)
+        const map = new Map([
+          [arrowKey, 'arrow'],
+          [boundKey, 'bound']
+        ])
+        const result = clone(map)
+        const [clonedArrowKey, clonedBoundKey] = result.keys()
+
+        expect(clonedArrowKey).toBe(arrowKey)
+        expect(clonedArrowKey()).toBe(42)
+        expect(clonedBoundKey).toBe(boundKey)
+        expect(clonedBoundKey()).toBe(42)
+      })
     })
   })
 })

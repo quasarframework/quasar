@@ -47,22 +47,43 @@ export function isDeepEqual(a, b) {
         return false
       }
 
-      let iter = a.entries()
+      const aEntries = [...a.entries()]
+      const bEntries = [...b.entries()]
 
-      i = iter.next()
-      while (!i.done) {
-        if (!b.has(i.value[0])) return false
-        i = iter.next()
+      // fast path: identical keys (the common case)
+      if (
+        aEntries.every(
+          ([key, value]) => b.has(key) && isDeepEqual(value, b.get(key))
+        )
+      ) {
+        return true
       }
 
-      iter = a.entries()
-      i = iter.next()
-      while (!i.done) {
-        if (!isDeepEqual(i.value[1], b.get(i.value[0]))) return false
-        i = iter.next()
-      }
+      // keys may be structurally equal without being identical,
+      // e.g. two independent clones of a Map with object keys
+      const used = Array.from({ length: bEntries.length }, () => false)
+      const matchEntry = index =>
+        index === aEntries.length ||
+        bEntries.some(([bKey, bValue], bIndex) => {
+          if (
+            used[bIndex] ||
+            !isDeepEqual(aEntries[index][0], bKey) ||
+            !isDeepEqual(aEntries[index][1], bValue)
+          ) {
+            return false
+          }
 
-      return true
+          used[bIndex] = true
+
+          if (matchEntry(index + 1)) {
+            return true
+          }
+
+          used[bIndex] = false
+          return false
+        })
+
+      return matchEntry(0)
     }
 
     if (a.constructor === Set) {
@@ -70,15 +91,35 @@ export function isDeepEqual(a, b) {
         return false
       }
 
-      const iter = a.entries()
+      const aValues = [...a.values()]
+      const bValues = [...b.values()]
 
-      i = iter.next()
-      while (!i.done) {
-        if (!b.has(i.value[0])) return false
-        i = iter.next()
+      // fast path: identical elements (the common case)
+      if (aValues.every(value => b.has(value))) {
+        return true
       }
 
-      return true
+      // elements may be structurally equal without being identical,
+      // e.g. two independent clones of a Set of objects
+      const used = Array.from({ length: bValues.length }, () => false)
+      const matchValue = index =>
+        index === aValues.length ||
+        bValues.some((bValue, bIndex) => {
+          if (used[bIndex] || !isDeepEqual(aValues[index], bValue)) {
+            return false
+          }
+
+          used[bIndex] = true
+
+          if (matchValue(index + 1)) {
+            return true
+          }
+
+          used[bIndex] = false
+          return false
+        })
+
+      return matchValue(0)
     }
 
     if (a.constructor === ArrayBuffer || a.constructor === DataView) {
