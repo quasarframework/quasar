@@ -752,7 +752,9 @@ export default function useMask(
   function onMaskedKeydown(e) {
     emit('keydown', e)
 
+    const inp = inputRef.value
     if (
+      inp === null || // the DOM can outlive the ref during a leave transition
       e.defaultPrevented ||
       e.altKey || // let browser handle these
       shouldIgnoreKey(e)
@@ -760,8 +762,7 @@ export default function useMask(
       return
     }
 
-    const inp = inputRef.value,
-      start = inp.selectionStart,
+    const start = inp.selectionStart,
       end = inp.selectionEnd
 
     if (!e.shiftKey) {
