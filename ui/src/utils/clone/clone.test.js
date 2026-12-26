@@ -142,6 +142,25 @@ describe('[clone API]', () => {
         expect(clonedTrailing[0]).toBe(1)
       })
 
+      test('clone preserves custom array constructor semantics', () => {
+        class Items extends Array {
+          constructor(...items) {
+            super()
+            this.push(...items)
+          }
+        }
+
+        const empty = clone(new Items())
+        expect(empty).toBeInstanceOf(Items)
+        expect(empty.length).toBe(0)
+
+        const sparse = new Items()
+        sparse.length = 3
+        const clonedSparse = clone(sparse)
+        expect(clonedSparse.length).toBe(3)
+        expect(0 in clonedSparse).toBe(false)
+      })
+
       test('clone(Map) keeps subclass keys by identity', () => {
         class MyMap extends Map {}
         class MySet extends Set {}

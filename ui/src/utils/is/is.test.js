@@ -186,6 +186,43 @@ describe('[is API]', () => {
         ).toBe(true)
       })
 
+      test('rematches identical Map keys when conversion is non-transitive', () => {
+        const plain = { n: 1 }
+        const left = Object.assign(Object.create({ valueOf: () => 1 }), {
+          n: 1
+        })
+        const right = Object.assign(Object.create({ valueOf: () => 2 }), {
+          n: 1
+        })
+
+        expect(
+          is.deepEqual(
+            new Map([
+              [plain, 1],
+              [left, 1]
+            ]),
+            new Map([
+              [plain, 1],
+              [right, 1]
+            ])
+          )
+        ).toBe(true)
+      })
+
+      test('rejects partially overlapping Sets with disjoint remainders', () => {
+        const shared = Array.from({ length: 5000 }, (_, i) => ({ i }))
+        const aSet = new Set([
+          ...shared,
+          ...Array.from({ length: 5000 }, (_, i) => ({ i: 10000 + i }))
+        ])
+        const bSet = new Set([
+          ...shared,
+          ...Array.from({ length: 5000 }, (_, i) => ({ i: 20000 + i }))
+        ])
+
+        expect(is.deepEqual(aSet, bSet)).toBe(false)
+      })
+
       test.each([
         ['5, 6', 5, 6],
         ['5, str(5)', 5, '5'],

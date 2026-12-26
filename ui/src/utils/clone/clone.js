@@ -29,9 +29,10 @@ export default function cloneDeep(data, hash = new WeakMap()) {
   if (hash.has(data)) return hash.get(data)
 
   const result = Array.isArray(data)
-    ? // allocate with the source length so sparse arrays keep their
-      // trailing holes instead of shrinking to the last present index
-      new data.constructor(data.length)
+    ? // construct without arguments: a custom array constructor may
+      // treat a length argument as an element; the source length is
+      // restored below so sparse arrays keep their trailing holes
+      new data.constructor()
     : data instanceof Date
       ? new Date(data)
       : data instanceof RegExp
@@ -63,6 +64,10 @@ export default function cloneDeep(data, hash = new WeakMap()) {
   }
 
   hash.set(data, result)
+
+  if (Array.isArray(data)) {
+    result.length = data.length
+  }
 
   if (data instanceof Set) {
     data.forEach(val => {

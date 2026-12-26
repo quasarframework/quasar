@@ -13,6 +13,66 @@ function hasCustomConversion(aFn, bFn, nativeFn) {
   )
 }
 
+
+const nativeConversions = new Set([
+  Object.prototype.valueOf,
+  Object.prototype.toString,
+  Array.prototype.toString,
+  Date.prototype.valueOf,
+  Date.prototype.toString,
+  RegExp.prototype.toString,
+  Number.prototype.valueOf,
+  Number.prototype.toString,
+  String.prototype.valueOf,
+  String.prototype.toString,
+  Boolean.prototype.valueOf,
+  Boolean.prototype.toString
+])
+
+// Whether a value (or anything nested in it) carries a custom
+// valueOf/toString. Only such values can compare non-transitively,
+// so only they ever need an identical Map entry / Set element to be
+// rematched against a different counterpart; ordinary data keeps the
+// identical-first fast path without a cross-product scan.
+function hasCustomConversionDeep(value, visited = new WeakSet()) {
+  if (value === null || typeof value !== 'object' || visited.has(value)) {
+    return false
+  }
+  visited.add(value)
+
+  if (
+    (typeof value.valueOf === 'function' &&
+      !nativeConversions.has(value.valueOf)) ||
+    (typeof value.toString === 'function' &&
+      !nativeConversions.has(value.toString))
+  ) {
+    return true
+  }
+
+  if (value.constructor === Map) {
+    for (const [key, entryValue] of value) {
+      if (
+        hasCustomConversionDeep(key, visited) ||
+        hasCustomConversionDeep(entryValue, visited)
+      ) {
+        return true
+      }
+    }
+    return false
+  }
+
+  if (value.constructor === Set) {
+    for (const entryValue of value) {
+      if (hasCustomConversionDeep(entryValue, visited)) return true
+    }
+    return false
+  }
+
+  return Object.values(value).some(entryValue =>
+    hasCustomConversionDeep(entryValue, visited)
+  )
+}
+
 function copySeen(seen) {
   const copy = new Map()
   seen.forEach((bSet, a) => {
@@ -176,12 +236,24 @@ function compareObjects(a, b, seen) {
       return false
     }
 
-    return matchStructurally(
-      remainingA,
-      remainingB,
-      ([aKey, aValue], [bKey, bValue]) =>
-        isDeepEqual(aKey, bKey, copySeen(seen)) &&
-        isDeepEqual(aValue, bValue, copySeen(seen))
+    const isEntryMatch = ([aKey, aValue], [bKey, bValue]) =>
+      isDeepEqual(aKey, bKey, copySeen(seen)) &&
+      isDeepEqual(aValue, bValue, copySeen(seen))
+
+    if (matchStructurally(remainingA, remainingB, isEntryMatch)) {
+      return true
+    }
+
+    // As with Sets below, non-transitive custom conversion can make
+    // an identical key the wrong one to consume first; only then
+    // retry over all entries, so ordinary Maps keep the fast path.
+    const conversionBearing = [...aEntries, ...bEntries].some(
+      ([key, value]) =>
+        hasCustomConversionDeep(key) || hasCustomConversionDeep(value)
+    )
+
+    return (
+      conversionBearing && matchStructurally(aEntries, bEntries, isEntryMatch)
     )
   }
 
@@ -222,6 +294,15 @@ function compareObjects(a, b, seen) {
     // identically. Only retry over all elements when such an element
     // actually compares equal to a leftover one, so large Sets of
     // ordinary objects keep the fast path above.
+    // Without custom conversion anywhere, equality is transitive and
+    // the identical-first result above already stands; scanning for a
+    // rematch would be a quadratic cross-product over ordinary data.
+    if (
+      ![...aValues, ...bValues].some(value => hasCustomConversionDeep(value))
+    ) {
+      return false
+    }
+
     const identical = aValues.filter(value => b.has(value))
     const canRematch = identical.some(
       value =>
