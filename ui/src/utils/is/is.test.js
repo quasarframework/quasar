@@ -50,6 +50,11 @@ describe('[is API]', () => {
             [2, 'two']
           ])
         ],
+        [
+          'Map with object keys',
+          new Map([[{ id: 1 }, 'one']]),
+          new Map([[{ id: 1 }, 'one']])
+        ],
         ['Object', { a: true, b: false }, { a: true, b: false }],
         [
           'Deep object',
@@ -62,9 +67,244 @@ describe('[is API]', () => {
           [1, { a: true, b: { c: 1 } }],
           [1, { a: true, b: { c: 1 } }]
         ],
-        ['Set', new Set([1, 2, 3]), new Set([1, 2, 3])]
+        ['Set', new Set([1, 2, 3]), new Set([1, 2, 3])],
+        ['Set with objects', new Set([{ id: 1 }]), new Set([{ id: 1 }])]
       ])('deepEqual(%s) matching', (_, a, b) => {
         expect(is.deepEqual(a, b)).toBe(true)
+      })
+
+      test('distinguishes Maps and Sets by object key/element content', () => {
+        expect(
+          is.deepEqual(
+            new Map([[{ id: 1 }, 'one']]),
+            new Map([[{ id: 1 }, 'two']])
+          )
+        ).toBe(false)
+        expect(
+          is.deepEqual(
+            new Map([[{ id: 1 }, 'one']]),
+            new Map([[{ id: 2 }, 'one']])
+          )
+        ).toBe(false)
+
+        // structurally equal keys are matched with their own values
+        expect(
+          is.deepEqual(
+            new Map([
+              [{ id: 1 }, 'a'],
+              [{ id: 1 }, 'b']
+            ]),
+            new Map([
+              [{ id: 1 }, 'b'],
+              [{ id: 1 }, 'a']
+            ])
+          )
+        ).toBe(true)
+        expect(is.deepEqual(new Set([{ id: 1 }]), new Set([{ id: 2 }]))).toBe(
+          false
+        )
+      })
+
+      test('handles self-keyed Maps and self-containing Sets', () => {
+        const aMap = new Map()
+        aMap.set(aMap, 1)
+        const bMap = new Map()
+        bMap.set(bMap, 1)
+        const cMap = new Map()
+        cMap.set(cMap, 2)
+
+        expect(is.deepEqual(aMap, bMap)).toBe(true)
+        expect(is.deepEqual(aMap, cMap)).toBe(false)
+
+        const aSet = new Set()
+        aSet.add(aSet)
+        const bSet = new Set()
+        bSet.add(bSet)
+
+        expect(is.deepEqual(aSet, bSet)).toBe(true)
+      })
+
+      test('matches many structurally equal objects without backtracking', () => {
+        const aSet = new Set(Array.from({ length: 14 }, () => ({})))
+        const bSet = new Set([
+          ...Array.from({ length: 13 }, () => ({})),
+          { x: 1 }
+        ])
+
+        expect(is.deepEqual(aSet, bSet)).toBe(false)
+      })
+
+      test('handles large Sets differing only in the last element', () => {
+        const shared = Array.from({ length: 5000 }, (_, i) => ({ i }))
+        const aSet = new Set([...shared, { i: -1 }])
+        const bSet = new Set([...shared, { i: -2 }])
+
+        expect(is.deepEqual(aSet, bSet)).toBe(false)
+        expect(is.deepEqual(aSet, new Set([...shared, { i: -1 }]))).toBe(true)
+      })
+
+      test('treats two invalid Dates as equal', () => {
+        expect(is.deepEqual(new Date(Number.NaN), new Date('invalid'))).toBe(
+          true
+        )
+        expect(
+          is.deepEqual(
+            new Map([[new Date(Number.NaN), 1]]),
+            new Map([[new Date('invalid'), 1]])
+          )
+        ).toBe(true)
+        expect(is.deepEqual(new Date(Number.NaN), new Date(0))).toBe(false)
+      })
+
+      test('rejects large Sets and Maps with disjoint primitive entries', () => {
+        const aSet = new Set(Array.from({ length: 10000 }, (_, i) => i))
+        const bSet = new Set(Array.from({ length: 10000 }, (_, i) => i + 10000))
+        expect(is.deepEqual(aSet, bSet)).toBe(false)
+
+        const aMap = new Map(
+          Array.from({ length: 10000 }, (_, i) => [i, i])
+        )
+        const bMap = new Map(
+          Array.from({ length: 10000 }, (_, i) => [i + 10000, i])
+        )
+        expect(is.deepEqual(aMap, bMap)).toBe(false)
+      })
+
+      test('rematches identical Set elements when conversion is non-transitive', () => {
+        const plain = { n: 1 }
+        const left = Object.assign(Object.create({ valueOf: () => 1 }), {
+          n: 1
+        })
+        const right = Object.assign(Object.create({ valueOf: () => 2 }), {
+          n: 1
+        })
+
+        // plain compares equal to either, left and right do not compare
+        // equal to each other, so plain must not be consumed identically
+        expect(
+          is.deepEqual(new Set([plain, left]), new Set([plain, right]))
+        ).toBe(true)
+      })
+
+      test('rematches identical Map keys when conversion is non-transitive', () => {
+        const plain = { n: 1 }
+        const left = Object.assign(Object.create({ valueOf: () => 1 }), {
+          n: 1
+        })
+        const right = Object.assign(Object.create({ valueOf: () => 2 }), {
+          n: 1
+        })
+
+        expect(
+          is.deepEqual(
+            new Map([
+              [plain, 1],
+              [left, 1]
+            ]),
+            new Map([
+              [plain, 1],
+              [right, 1]
+            ])
+          )
+        ).toBe(true)
+      })
+
+      test('rematch scan follows equality traversal rules', () => {
+        const plain = { n: 1 }
+        const left = Object.assign(Object.create({ valueOf: () => 1 }), {
+          n: 1
+        })
+        const right = Object.assign(Object.create({ valueOf: () => 2 }), {
+          n: 1
+        })
+        // conversion hidden behind a non-enumerable array index is
+        // still seen, because array equality compares indexes
+        const wrap = value => {
+          const arr = []
+          Object.defineProperty(arr, '0', { value })
+          arr.length = 1
+          return arr
+        }
+        const sharedPlain = wrap(plain)
+        expect(
+          is.deepEqual(
+            new Set([sharedPlain, wrap(left)]),
+            new Set([sharedPlain, wrap(right)])
+          )
+        ).toBe(true)
+
+        // extra array properties are not read: array equality
+        // ignores them, so a throwing getter there must not throw
+        const shared = []
+        Object.defineProperty(shared, 'unused', {
+          enumerable: true,
+          get() {
+            throw new Error('must not be read')
+          }
+        })
+        expect(
+          is.deepEqual(
+            new Set([shared, { id: 1 }]),
+            new Set([shared, { id: 2 }])
+          )
+        ).toBe(false)
+        expect(
+          is.deepEqual(
+            new Map([
+              [shared, 1],
+              [{ id: 1 }, 1]
+            ]),
+            new Map([
+              [shared, 1],
+              [{ id: 2 }, 1]
+            ])
+          )
+        ).toBe(false)
+      })
+
+      test('rematch scan does not overflow on a deep shared chain', () => {
+        const deep = {}
+        let current = deep
+        for (let i = 0; i < 20000; i++) {
+          current.next = {}
+          current = current.next
+        }
+
+        expect(
+          is.deepEqual(new Set([deep, { id: 1 }]), new Set([deep, { id: 2 }]))
+        ).toBe(false)
+      })
+
+      test('ordinary-object equality is symmetric with inherited keys', () => {
+        const a = { x: 1 }
+        const b = Object.assign(Object.create({ x: 1 }), { z: 5 })
+
+        expect(is.deepEqual(a, b)).toBe(false)
+        expect(is.deepEqual(b, a)).toBe(false)
+        expect(is.deepEqual(new Set([a]), new Set([b]))).toBe(false)
+        expect(is.deepEqual(new Set([b]), new Set([a]))).toBe(false)
+      })
+
+      test('Date with a custom valueOf uses the conversion check', () => {
+        const custom = Object.assign(new Date(0), { valueOf: () => 1 })
+
+        expect(is.deepEqual(custom, new Date(0))).toBe(false)
+        expect(is.deepEqual(new Date(0), custom)).toBe(false)
+        expect(is.deepEqual(new Date(0), new Date(0))).toBe(true)
+      })
+
+      test('rejects partially overlapping Sets with disjoint remainders', () => {
+        const shared = Array.from({ length: 5000 }, (_, i) => ({ i }))
+        const aSet = new Set([
+          ...shared,
+          ...Array.from({ length: 5000 }, (_, i) => ({ i: 10000 + i }))
+        ])
+        const bSet = new Set([
+          ...shared,
+          ...Array.from({ length: 5000 }, (_, i) => ({ i: 20000 + i }))
+        ])
+
+        expect(is.deepEqual(aSet, bSet)).toBe(false)
       })
 
       test.each([

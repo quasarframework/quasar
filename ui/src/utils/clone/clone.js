@@ -1,11 +1,39 @@
 // adapted from https://stackoverflow.com/a/40294058
 
+// Only keys cloneDeep can rebuild structurally are deep-cloned.
+// Other keys (URL, Promise, class instances, boxed primitives, ...)
+// keep their identity, as they did before Map keys were cloned:
+// sending them through the constructor fallback below would throw
+// or lose their internal state.
+function isCloneableKey(key) {
+  if (key === null || typeof key !== 'object') return false
+
+  // exact prototypes only: subclass instances (of Array, Date, RegExp,
+  // Set or Map) would lose their prototype and methods if rebuilt as
+  // the base type, so they keep their identity like other class
+  // instances
+  const proto = Object.getPrototypeOf(key)
+  return (
+    proto === Array.prototype ||
+    proto === Date.prototype ||
+    proto === RegExp.prototype ||
+    proto === Set.prototype ||
+    proto === Map.prototype ||
+    proto === Object.prototype ||
+    proto === null
+  )
+}
+
 export default function cloneDeep(data, hash = new WeakMap()) {
-  if (Object(data) !== data) return data
+  if (Object(data) !== data || typeof data === 'function') return data
   if (hash.has(data)) return hash.get(data)
 
-  const result =
-    data instanceof Date
+  const result = Array.isArray(data)
+    ? // construct without arguments: a custom array constructor may
+      // treat a length argument as an element; the source length is
+      // restored below so sparse arrays keep their trailing holes
+      new data.constructor()
+    : data instanceof Date
       ? new Date(data)
       : data instanceof RegExp
         ? new RegExp(data.source, data.flags)
@@ -37,13 +65,22 @@ export default function cloneDeep(data, hash = new WeakMap()) {
 
   hash.set(data, result)
 
+  if (Array.isArray(data) && result.length !== data.length) {
+    // writing even the same length throws when a custom array
+    // constructor froze the result
+    result.length = data.length
+  }
+
   if (data instanceof Set) {
     data.forEach(val => {
       result.add(cloneDeep(val, hash))
     })
   } else if (data instanceof Map) {
     data.forEach((val, key) => {
-      result.set(key, cloneDeep(val, hash))
+      result.set(
+        isCloneableKey(key) ? cloneDeep(key, hash) : key,
+        cloneDeep(val, hash)
+      )
     })
   }
 
