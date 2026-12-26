@@ -123,6 +123,47 @@ describe('[clone API]', () => {
         expect(clonedPromiseKey).toBe(promiseKey)
         expect(result.get(urlKey)).toBe('url')
       })
+
+      test('clone(Map) with sparse array keys keeps their length', () => {
+        const emptySparse = new Array(2)
+        const trailingHoles = [1]
+        trailingHoles.length = 3
+        const map = new Map([
+          [emptySparse, 'empty'],
+          [trailingHoles, 'trailing']
+        ])
+        const result = clone(map)
+        const [clonedEmpty, clonedTrailing] = result.keys()
+
+        expect(clonedEmpty).not.toBe(emptySparse)
+        expect(clonedEmpty.length).toBe(2)
+        expect(clonedTrailing).not.toBe(trailingHoles)
+        expect(clonedTrailing.length).toBe(3)
+        expect(clonedTrailing[0]).toBe(1)
+      })
+
+      test('clone(Map) keeps subclass keys by identity', () => {
+        class MyMap extends Map {}
+        class MySet extends Set {}
+        class MyDate extends Date {}
+        class MyRegExp extends RegExp {}
+        class MyArray extends Array {}
+        const keys = [
+          new MyMap(),
+          new MySet(),
+          new MyDate(0),
+          new MyRegExp('a'),
+          new MyArray(1, 2)
+        ]
+        const map = new Map(keys.map((key, i) => [key, i]))
+        const result = clone(map)
+
+        const clonedKeys = [...result.keys()]
+        expect(clonedKeys).toStrictEqual(keys)
+        clonedKeys.forEach((clonedKey, i) => {
+          expect(clonedKey).toBe(keys[i])
+        })
+      })
     })
   })
 })

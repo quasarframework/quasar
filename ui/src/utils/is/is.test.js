@@ -143,6 +143,49 @@ describe('[is API]', () => {
         expect(is.deepEqual(aSet, new Set([...shared, { i: -1 }]))).toBe(true)
       })
 
+      test('treats two invalid Dates as equal', () => {
+        expect(is.deepEqual(new Date(Number.NaN), new Date('invalid'))).toBe(
+          true
+        )
+        expect(
+          is.deepEqual(
+            new Map([[new Date(Number.NaN), 1]]),
+            new Map([[new Date('invalid'), 1]])
+          )
+        ).toBe(true)
+        expect(is.deepEqual(new Date(Number.NaN), new Date(0))).toBe(false)
+      })
+
+      test('rejects large Sets and Maps with disjoint primitive entries', () => {
+        const aSet = new Set(Array.from({ length: 10000 }, (_, i) => i))
+        const bSet = new Set(Array.from({ length: 10000 }, (_, i) => i + 10000))
+        expect(is.deepEqual(aSet, bSet)).toBe(false)
+
+        const aMap = new Map(
+          Array.from({ length: 10000 }, (_, i) => [i, i])
+        )
+        const bMap = new Map(
+          Array.from({ length: 10000 }, (_, i) => [i + 10000, i])
+        )
+        expect(is.deepEqual(aMap, bMap)).toBe(false)
+      })
+
+      test('rematches identical Set elements when conversion is non-transitive', () => {
+        const plain = { n: 1 }
+        const left = Object.assign(Object.create({ valueOf: () => 1 }), {
+          n: 1
+        })
+        const right = Object.assign(Object.create({ valueOf: () => 2 }), {
+          n: 1
+        })
+
+        // plain compares equal to either, left and right do not compare
+        // equal to each other, so plain must not be consumed identically
+        expect(
+          is.deepEqual(new Set([plain, left]), new Set([plain, right]))
+        ).toBe(true)
+      })
+
       test.each([
         ['5, 6', 5, 6],
         ['5, str(5)', 5, '5'],

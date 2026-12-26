@@ -7,26 +7,32 @@
 // or lose their internal state.
 function isCloneableKey(key) {
   if (key === null || typeof key !== 'object') return false
-  if (
-    Array.isArray(key) ||
-    key instanceof Date ||
-    key instanceof RegExp ||
-    key instanceof Set ||
-    key instanceof Map
-  ) {
-    return true
-  }
 
+  // exact prototypes only: subclass instances (of Array, Date, RegExp,
+  // Set or Map) would lose their prototype and methods if rebuilt as
+  // the base type, so they keep their identity like other class
+  // instances
   const proto = Object.getPrototypeOf(key)
-  return proto === Object.prototype || proto === null
+  return (
+    proto === Array.prototype ||
+    proto === Date.prototype ||
+    proto === RegExp.prototype ||
+    proto === Set.prototype ||
+    proto === Map.prototype ||
+    proto === Object.prototype ||
+    proto === null
+  )
 }
 
 export default function cloneDeep(data, hash = new WeakMap()) {
   if (Object(data) !== data || typeof data === 'function') return data
   if (hash.has(data)) return hash.get(data)
 
-  const result =
-    data instanceof Date
+  const result = Array.isArray(data)
+    ? // allocate with the source length so sparse arrays keep their
+      // trailing holes instead of shrinking to the last present index
+      new data.constructor(data.length)
+    : data instanceof Date
       ? new Date(data)
       : data instanceof RegExp
         ? new RegExp(data.source, data.flags)
