@@ -953,24 +953,36 @@ export default /*#__PURE__*/ createComponent({
           'i'
         )
 
-        let index = optionIndex.value
+        const findMatch = current => {
+          const length = virtualScrollLength.value
+          const start = current < 0 ? 0 : current + (keyRepeat ? 1 : 0)
+          let fallback = -1
 
-        if (
-          keyRepeat ||
-          index < 0 ||
-          !searchRe.test(getOptionLabel.value(props.options[index]))
-        ) {
-          do {
-            index = normalizeToInterval(index + 1, -1, optionsLength - 1)
-          } while (
-            index !== optionIndex.value &&
-            (isOptionDisabled.value(props.options[index]) === true ||
-              !searchRe.test(getOptionLabel.value(props.options[index])))
-          )
+          for (let offset = 0; offset < length; offset++) {
+            const i = (start + offset) % length
+            const opt = props.options[i]
+            if (isOptionDisabled.value(opt) === true) continue
+            if (searchRe.test(getOptionLabel.value(opt))) return i
+
+            // Keep an existing enabled highlight if nothing matches.
+            if (i === current) fallback = current
+          }
+
+          return fallback
         }
 
+        // The options can shrink before the menu refreshes its highlight.
+        const stale = optionIndex.value >= optionsLength
+        let index = stale ? -1 : findMatch(optionIndex.value)
+
         if (optionIndex.value !== index) {
-          nextTick(() => {
+          nextTick(async () => {
+            if (stale) {
+              // Search the current list after rerenderMenu restores the model.
+              await nextTick()
+              if (!menu.value) return
+              index = findMatch(-1)
+            }
             setOptionIndex(index)
             scrollTo(index)
 
