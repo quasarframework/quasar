@@ -1,5 +1,26 @@
 // adapted from https://stackoverflow.com/a/40294058
 
+// Only keys cloneDeep can rebuild structurally are deep-cloned.
+// Other keys (URL, Promise, class instances, boxed primitives, ...)
+// keep their identity, as they did before Map keys were cloned:
+// sending them through the constructor fallback below would throw
+// or lose their internal state.
+function isCloneableKey(key) {
+  if (key === null || typeof key !== 'object') return false
+  if (
+    Array.isArray(key) ||
+    key instanceof Date ||
+    key instanceof RegExp ||
+    key instanceof Set ||
+    key instanceof Map
+  ) {
+    return true
+  }
+
+  const proto = Object.getPrototypeOf(key)
+  return proto === Object.prototype || proto === null
+}
+
 export default function cloneDeep(data, hash = new WeakMap()) {
   if (Object(data) !== data || typeof data === 'function') return data
   if (hash.has(data)) return hash.get(data)
@@ -43,7 +64,10 @@ export default function cloneDeep(data, hash = new WeakMap()) {
     })
   } else if (data instanceof Map) {
     data.forEach((val, key) => {
-      result.set(cloneDeep(key, hash), cloneDeep(val, hash))
+      result.set(
+        isCloneableKey(key) ? cloneDeep(key, hash) : key,
+        cloneDeep(val, hash)
+      )
     })
   }
 

@@ -13,7 +13,73 @@ function hasCustomConversion(aFn, bFn, nativeFn) {
   )
 }
 
-export function isDeepEqual(a, b) {
+function copySeen(seen) {
+  const copy = new Map()
+  seen.forEach((bSet, a) => {
+    copy.set(a, new Set(bSet))
+  })
+  return copy
+}
+
+// One-to-one structural matching between the entries of two Maps/Sets
+// whose keys/elements are not identical. Candidate edges are computed
+// once and matched with augmenting paths (Kuhn's algorithm, iterative
+// BFS), so the search is polynomial instead of permutation backtracking
+// and does not recurse once per entry.
+function matchStructurally(aItems, bItems, isMatch) {
+  const edges = aItems.map(aItem => {
+    const candidates = []
+    bItems.forEach((bItem, bIndex) => {
+      if (isMatch(aItem, bItem)) candidates.push(bIndex)
+    })
+    return candidates
+  })
+
+  const matchedA = Array.from({ length: aItems.length }, () => -1)
+  const matchedB = Array.from({ length: bItems.length }, () => -1)
+
+  for (let start = 0; start < aItems.length; start++) {
+    const parentB = new Map()
+    const parentA = new Map([[start, -1]])
+    const queue = [start]
+    let found = -1
+
+    while (queue.length !== 0 && found === -1) {
+      const aIndex = queue.shift()
+
+      for (const bIndex of edges[aIndex]) {
+        if (parentB.has(bIndex)) continue
+        parentB.set(bIndex, aIndex)
+
+        if (matchedB[bIndex] === -1) {
+          found = bIndex
+          break
+        }
+
+        const nextA = matchedB[bIndex]
+        if (!parentA.has(nextA)) {
+          parentA.set(nextA, bIndex)
+          queue.push(nextA)
+        }
+      }
+    }
+
+    if (found === -1) return false
+
+    let bIndex = found
+    while (bIndex !== -1) {
+      const aIndex = parentB.get(bIndex)
+      const nextB = parentA.get(aIndex)
+      matchedB[bIndex] = aIndex
+      matchedA[aIndex] = bIndex
+      bIndex = nextB
+    }
+  }
+
+  return true
+}
+
+export function isDeepEqual(a, b, seen = new Map()) {
   if (a === b) return true
 
   if (
@@ -26,6 +92,19 @@ export function isDeepEqual(a, b) {
       return false
     }
 
+    // pairs already being compared higher up (cycles) count as equal;
+    // without this, self-keyed Maps / self-containing Sets recurse
+    // until the stack overflows
+    let seenWithA = seen.get(a)
+    if (seenWithA !== void 0 && seenWithA.has(b)) {
+      return true
+    }
+    if (seenWithA === void 0) {
+      seenWithA = new Set()
+      seen.set(a, seenWithA)
+    }
+    seenWithA.add(b)
+
     let length, i
 
     if (a.constructor === Array) {
@@ -36,7 +115,7 @@ export function isDeepEqual(a, b) {
       }
 
       for (i = length; i-- !== 0;) {
-        if (!isDeepEqual(a[i], b[i])) return false
+        if (!isDeepEqual(a[i], b[i], seen)) return false
       }
 
       return true
@@ -50,40 +129,26 @@ export function isDeepEqual(a, b) {
       const aEntries = [...a.entries()]
       const bEntries = [...b.entries()]
 
-      // fast path: identical keys (the common case)
-      if (
-        aEntries.every(
-          ([key, value]) => b.has(key) && isDeepEqual(value, b.get(key))
-        )
-      ) {
-        return true
-      }
-
-      // keys may be structurally equal without being identical,
-      // e.g. two independent clones of a Map with object keys
-      const used = Array.from({ length: bEntries.length }, () => false)
-      const matchEntry = index =>
-        index === aEntries.length ||
-        bEntries.some(([bKey, bValue], bIndex) => {
-          if (
-            used[bIndex] ||
-            !isDeepEqual(aEntries[index][0], bKey) ||
-            !isDeepEqual(aEntries[index][1], bValue)
-          ) {
-            return false
-          }
-
-          used[bIndex] = true
-
-          if (matchEntry(index + 1)) {
-            return true
-          }
-
-          used[bIndex] = false
+      // identical keys first (the common case); only the entries left
+      // over need structural matching, e.g. two independent clones of
+      // a Map with object keys
+      const consumedBKeys = new Set()
+      const remainingA = aEntries.filter(([key, value]) => {
+        if (b.has(key) && isDeepEqual(value, b.get(key), copySeen(seen))) {
+          consumedBKeys.add(key)
           return false
-        })
+        }
+        return true
+      })
+      const remainingB = bEntries.filter(([key]) => !consumedBKeys.has(key))
 
-      return matchEntry(0)
+      return matchStructurally(
+        remainingA,
+        remainingB,
+        ([aKey, aValue], [bKey, bValue]) =>
+          isDeepEqual(aKey, bKey, copySeen(seen)) &&
+          isDeepEqual(aValue, bValue, copySeen(seen))
+      )
     }
 
     if (a.constructor === Set) {
@@ -94,32 +159,15 @@ export function isDeepEqual(a, b) {
       const aValues = [...a.values()]
       const bValues = [...b.values()]
 
-      // fast path: identical elements (the common case)
-      if (aValues.every(value => b.has(value))) {
-        return true
-      }
+      // identical elements first (the common case); only the elements
+      // left over need structural matching, e.g. two independent
+      // clones of a Set of objects
+      const remainingA = aValues.filter(value => !b.has(value))
+      const remainingB = bValues.filter(value => !a.has(value))
 
-      // elements may be structurally equal without being identical,
-      // e.g. two independent clones of a Set of objects
-      const used = Array.from({ length: bValues.length }, () => false)
-      const matchValue = index =>
-        index === aValues.length ||
-        bValues.some((bValue, bIndex) => {
-          if (used[bIndex] || !isDeepEqual(aValues[index], bValue)) {
-            return false
-          }
-
-          used[bIndex] = true
-
-          if (matchValue(index + 1)) {
-            return true
-          }
-
-          used[bIndex] = false
-          return false
-        })
-
-      return matchValue(0)
+      return matchStructurally(remainingA, remainingB, (aValue, bValue) =>
+        isDeepEqual(aValue, bValue, copySeen(seen))
+      )
     }
 
     if (a.constructor === ArrayBuffer || a.constructor === DataView) {
@@ -165,7 +213,7 @@ export function isDeepEqual(a, b) {
 
     for (i = length; i-- !== 0;) {
       const key = keys[i]
-      if (!isDeepEqual(a[key], b[key])) return false
+      if (!isDeepEqual(a[key], b[key], seen)) return false
     }
 
     return true

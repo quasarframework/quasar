@@ -108,6 +108,21 @@ describe('[clone API]', () => {
         expect(clonedBoundKey).toBe(boundKey)
         expect(clonedBoundKey()).toBe(42)
       })
+
+      test('clone(Map) with URL and Promise keys', () => {
+        const urlKey = new URL('https://example.com/')
+        const promiseKey = Promise.resolve(1)
+        const map = new Map([
+          [urlKey, 'url'],
+          [promiseKey, 'promise']
+        ])
+        const result = clone(map)
+        const [clonedUrlKey, clonedPromiseKey] = result.keys()
+
+        expect(clonedUrlKey).toBe(urlKey)
+        expect(clonedPromiseKey).toBe(promiseKey)
+        expect(result.get(urlKey)).toBe('url')
+      })
     })
   })
 })

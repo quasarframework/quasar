@@ -105,6 +105,44 @@ describe('[is API]', () => {
         )
       })
 
+      test('handles self-keyed Maps and self-containing Sets', () => {
+        const aMap = new Map()
+        aMap.set(aMap, 1)
+        const bMap = new Map()
+        bMap.set(bMap, 1)
+        const cMap = new Map()
+        cMap.set(cMap, 2)
+
+        expect(is.deepEqual(aMap, bMap)).toBe(true)
+        expect(is.deepEqual(aMap, cMap)).toBe(false)
+
+        const aSet = new Set()
+        aSet.add(aSet)
+        const bSet = new Set()
+        bSet.add(bSet)
+
+        expect(is.deepEqual(aSet, bSet)).toBe(true)
+      })
+
+      test('matches many structurally equal objects without backtracking', () => {
+        const aSet = new Set(Array.from({ length: 14 }, () => ({})))
+        const bSet = new Set([
+          ...Array.from({ length: 13 }, () => ({})),
+          { x: 1 }
+        ])
+
+        expect(is.deepEqual(aSet, bSet)).toBe(false)
+      })
+
+      test('handles large Sets differing only in the last element', () => {
+        const shared = Array.from({ length: 5000 }, (_, i) => ({ i }))
+        const aSet = new Set([...shared, { i: -1 }])
+        const bSet = new Set([...shared, { i: -2 }])
+
+        expect(is.deepEqual(aSet, bSet)).toBe(false)
+        expect(is.deepEqual(aSet, new Set([...shared, { i: -1 }]))).toBe(true)
+      })
+
       test.each([
         ['5, 6', 5, 6],
         ['5, str(5)', 5, '5'],
