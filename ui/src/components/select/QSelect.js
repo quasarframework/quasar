@@ -964,7 +964,8 @@ export default /*#__PURE__*/ createComponent({
             index = normalizeToInterval(index + 1, -1, optionsLength - 1)
           } while (
             index !== optionIndex.value &&
-            (isOptionDisabled.value(props.options[index]) === true ||
+            (index === -1 ||
+              isOptionDisabled.value(props.options[index]) === true ||
               !searchRe.test(getOptionLabel.value(props.options[index])))
           )
         }

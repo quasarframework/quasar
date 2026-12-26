@@ -4082,6 +4082,24 @@ describe('[QSelect API]', () => {
       expect(target.attributes('aria-expanded')).toBe('true')
     })
 
+    test('wraps typeahead to the first matching option when typing U', async () => {
+      const wrapper = mountSelect({
+        options: ['Uganda', 'Uruguay', 'Zambia'],
+        modelValue: 'Zambia'
+      })
+      const target = wrapper.get('input[role="combobox"]')
+      await openPopup(wrapper)
+
+      await target.trigger('keydown', { key: 'u', keyCode: 85 })
+      await flushPromises()
+
+      expect(target.attributes('aria-activedescendant')).toBe(
+        `${target.attributes('id')}_0`
+      )
+      await target.trigger('keydown', { keyCode: 13 })
+      expect(wrapper.emitted('update:modelValue')).toEqual([['Uganda']])
+    })
+
     test('keeps keyboard option navigation working on mobile platforms', async () => {
       // hardware keyboards exist on mobile devices too (BT keyboards,
       // DPAD, desktop-mode webviews), so option focus must follow the
