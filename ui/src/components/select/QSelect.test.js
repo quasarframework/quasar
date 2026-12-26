@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, reactive } from 'vue'
 
 import langEn from '../../../lang/en-US.js'
 import Platform from '../../plugins/platform/Platform.js'
@@ -4098,6 +4098,76 @@ describe('[QSelect API]', () => {
       )
       await target.trigger('keydown', { keyCode: 13 })
       expect(wrapper.emitted('update:modelValue')).toEqual([['Uganda']])
+    })
+
+    test.each([
+      ['Zambia', -1, 'no match'],
+      ['Uruguay', 0, 'match'],
+      ['Uruguay', -1, 'close'],
+      ['Uruguay', -1, 'clear'],
+      ['Uruguay', -1, 'replace'],
+      ['Uruguay', -1, 'disable']
+    ])(
+      'after shrinking to %s, typeahead ends at index %i (%s)',
+      async (remaining, expected, action) => {
+        const options = reactive([
+          { label: remaining, value: 1, disable: false },
+          'Canada',
+          'Uganda'
+        ])
+        let visits = 0
+        let scanning = false
+        const wrapper = mountSelect({
+          options,
+          modelValue: 'Uganda',
+          optionLabel(opt) {
+            // End a second pass with a match so a regression fails the
+            // assertion below instead of blocking the browser.
+            if (scanning && ++visits > options.length) return 'Uganda'
+            return opt?.label ?? opt
+          }
+        })
+        const target = wrapper.get('input[role="combobox"]')
+        await openPopup(wrapper)
+        await target.trigger('keydown', { key: 'u', keyCode: 85 })
+        await flushPromises()
+        expect(wrapper.vm.getOptionIndex()).toBe(2)
+
+        // Repeat U before the pending menu update resets the highlight.
+        options.splice(1)
+        scanning = true
+        const pending = target.trigger('keydown', { key: 'u', keyCode: 85 })
+        scanning = false
+        if (action === 'close') wrapper.vm.hidePopup()
+        if (action === 'clear') options.splice(0)
+        if (action === 'replace') options[0] = 'Zambia'
+        if (action === 'disable') options[0].disable = true
+        await pending
+        await flushPromises()
+
+        expect(visits).toBeLessThanOrEqual(1)
+        expect(wrapper.vm.getOptionIndex()).toBe(expected)
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      }
+    )
+
+    test('skips a disabled selection when typing its first letter', async () => {
+      const wrapper = mountSelect({
+        options: [
+          { label: 'Uganda', value: 0, disable: true },
+          { label: 'Uruguay', value: 1 }
+        ],
+        modelValue: 0,
+        mapOptions: true,
+        emitValue: true
+      })
+      const target = wrapper.get('input[role="combobox"]')
+      await openPopup(wrapper)
+      await target.trigger('keydown', { key: 'u', keyCode: 85 })
+      await flushPromises()
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      await target.trigger('keydown', { keyCode: 13 })
+      expect(wrapper.emitted('update:modelValue')).toEqual([[1]])
     })
 
     test('keeps keyboard option navigation working on mobile platforms', async () => {
