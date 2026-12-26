@@ -41,8 +41,8 @@ export default {
     prevYear: 'Năm trước',
     nextYear: 'Năm sau',
     today: 'Hôm nay',
-    prevRangeYears: range => `${range} năm trước`,
-    nextRangeYears: range => `${range} năm sau`,
+    prevRangeYears: range => `${range} năm trước đó`,
+    nextRangeYears: range => `${range} năm tiếp theo`,
     hour: 'Giờ',
     minute: 'Phút',
     second: 'Giây',
@@ -53,12 +53,10 @@ export default {
     noResults: 'Không tìm thấy kết quả',
     loading: 'Đang tải',
     selectedRecords: rows =>
-      rows === 1
-        ? '1 hàng đã chọn.'
-        : (rows === 0 ? 'Không có hàng nào' : rows) + ' hàng đã chọn.',
+      rows === 0 ? 'Không có hàng nào được chọn.' : rows + ' hàng đã chọn.',
     recordsPerPage: 'Hàng trên mỗi trang:',
     allRows: 'Tất cả',
-    pagination: (start, end, total) => start + '-' + end + ' của ' + total,
+    pagination: (start, end, total) => start + '-' + end + ' trên ' + total,
     columns: 'Cột',
     selectAllRows: 'Chọn tất cả các hàng',
     selectRow: 'Chọn hàng'
@@ -104,7 +102,7 @@ export default {
     subscript: 'Chỉ số dưới',
     superscript: 'Chỉ số trên',
     hyperlink: 'Liên kết',
-    toggleFullscreen: 'Điều chỉnh chế độ toàn màn hình',
+    toggleFullscreen: 'Bật/tắt chế độ toàn màn hình',
     quote: 'Trích dẫn',
     left: 'Căn trái',
     center: 'Căn giữa',
@@ -117,7 +115,7 @@ export default {
     formatting: 'Định dạng',
     fontSize: 'Kích cỡ phông',
     align: 'Căn chỉnh',
-    hr: 'Chèn Quy Tắc Ngang',
+    hr: 'Chèn đường kẻ ngang',
     undo: 'Hoàn tác',
     redo: 'Làm lại',
     heading1: 'Tiêu đề 1',
@@ -133,13 +131,13 @@ export default {
     size3: 'Thường',
     size4: 'To vừa',
     size5: 'To',
-    size6: 'Rất To',
+    size6: 'Rất to',
     size7: 'Tối đa',
     defaultFont: 'Phông mặc định',
     viewSource: 'Xem nguồn'
   },
   tree: {
-    noNodes: 'Không có nốt nào có sẵn',
-    noResults: 'Không tìm thấy các nốt'
+    noNodes: 'Không có nút nào',
+    noResults: 'Không tìm thấy nút nào phù hợp'
   }
 }
