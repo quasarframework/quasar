@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { defineComponent, h, reactive } from 'vue'
+import { defineComponent, h, nextTick, reactive } from 'vue'
 
 import langEn from '../../../lang/en-US.js'
 import Platform from '../../plugins/platform/Platform.js'
@@ -4138,14 +4138,24 @@ describe('[QSelect API]', () => {
         scanning = true
         const pending = target.trigger('keydown', { key: 'u', keyCode: 85 })
         scanning = false
+        expect(visits).toBe(0)
+
         if (action === 'close') wrapper.vm.hidePopup()
         if (action === 'clear') options.splice(0)
         if (action === 'replace') options[0] = 'Zambia'
         if (action === 'disable') options[0].disable = true
+
+        // The deferred search runs between rendering the shortened list
+        // and rendering the new highlight. Both renders also read labels.
+        await nextTick()
+        scanning = true
+        await nextTick()
+        scanning = false
         await pending
         await flushPromises()
 
-        expect(visits).toBeLessThanOrEqual(1)
+        const skipsLabel = ['close', 'clear', 'disable'].includes(action)
+        expect(visits).toBe(skipsLabel ? 0 : 1)
         expect(wrapper.vm.getOptionIndex()).toBe(expected)
         expect(wrapper.emitted('update:modelValue')).toBeUndefined()
       }
