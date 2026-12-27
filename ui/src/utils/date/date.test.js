@@ -64,14 +64,14 @@ function mockDateInTimezone(timeZone) {
       )
     }
 
-    #setLocal({ day, minute }) {
+    #setLocal({ day, hour, minute }) {
       const local = this.#local()
       return this.setTime(
         toTimestamp(
           local.getUTCFullYear(),
           local.getUTCMonth(),
           day ?? local.getUTCDate(),
-          local.getUTCHours(),
+          hour ?? local.getUTCHours(),
           minute ?? local.getUTCMinutes(),
           local.getUTCSeconds(),
           local.getUTCMilliseconds()
@@ -118,6 +118,10 @@ function mockDateInTimezone(timeZone) {
 
     setDate(day) {
       return this.#setLocal({ day })
+    }
+
+    setHours(hour) {
+      return this.#setLocal({ hour })
     }
 
     setMinutes(minute) {
@@ -885,6 +889,10 @@ describe('[date API]', () => {
     })
 
     describe('[(function)getDateDiff]', () => {
+      afterEach(() => {
+        vi.unstubAllGlobals()
+      })
+
       test.each([
         ['years', new Date(2024, 6, 1), new Date(2021, 11, 31), 3],
         ['months', new Date(2024, 6, 1), new Date(2023, 11, 1), 7],
@@ -913,6 +921,20 @@ describe('[date API]', () => {
         expect(
           date.getDateDiff(new Date(2024, 0, 3), new Date(2024, 0, 1))
         ).toBe(2)
+      })
+
+      test('counts whole days around a day that starts at 01:00', () => {
+        // Beirut skips from 00:00 to 01:00 on 29 March 2026
+        mockDateInTimezone('Asia/Beirut')
+
+        const dayBefore = new Date(2026, 2, 28, 12),
+          dstDay = new Date(2026, 2, 29, 12),
+          dayAfter = new Date(2026, 2, 30, 12)
+
+        expect(date.getDateDiff(dstDay, dayBefore)).toBe(1)
+        expect(date.getDateDiff(dayAfter, dstDay)).toBe(1)
+        expect(date.getDateDiff(dstDay, dayAfter)).toBe(-1)
+        expect(date.getDayOfYear(dstDay)).toBe(88)
       })
     })
 
