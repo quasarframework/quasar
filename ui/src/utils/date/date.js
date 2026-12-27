@@ -886,10 +886,13 @@ export function getDateDiff(date, subtract, unit = 'days') {
     case 'days':
     case 'day':
     case 'date': {
-      return getDiff(
-        startOfDate(t, 'day'),
-        startOfDate(sub, 'day'),
-        MILLISECONDS_IN_DAY
+      // rounded: where DST switches at midnight, a day starts at 01:00
+      return Math.round(
+        getDiff(
+          startOfDate(t, 'day'),
+          startOfDate(sub, 'day'),
+          MILLISECONDS_IN_DAY
+        )
       )
     }
 
