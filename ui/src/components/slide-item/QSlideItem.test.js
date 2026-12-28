@@ -265,6 +265,37 @@ describe('[QSlideItem API]', () => {
           ]
         ])
       })
+
+      test('is not emitted when released on a side without a slot', () => {
+        const onSlide = vi.fn()
+        const wrapper = mountSide('left', { onSlide })
+        wrapper.get('.q-slide-item__left > div').element.getBoundingClientRect =
+          () => ({ height: 100, width: 100 })
+
+        const { handler } = wrapper.get('.q-slide-item__content').element
+          .__qtouchpan
+
+        // all the way to the left slot, then back past the start
+        handler({ ...sideGesture.left, isFirst: true })
+        handler({ ...sideGesture.right, isFirst: false })
+        handler({ isFinal: true, isFirst: false })
+        vi.advanceTimersByTime(230)
+
+        expect(wrapper.emitted('action')).toBeUndefined()
+        expect(wrapper.emitted('left')).toBeUndefined()
+        expect(onSlide).toHaveBeenLastCalledWith({
+          side: 'left',
+          ratio: 0,
+          isReset: true
+        })
+
+        // only towards the side without a slot
+        onSlide.mockClear()
+        handler({ ...sideGesture.right, isFirst: true })
+        handler({ isFinal: true, isFirst: false })
+
+        expect(onSlide).not.toHaveBeenCalled()
+      })
     })
   })
 
