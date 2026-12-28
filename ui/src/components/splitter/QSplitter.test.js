@@ -388,6 +388,23 @@ describe('[QSplitter API]', () => {
 
         expect(wrapper.emitted('update:modelValue')).toStrictEqual([[30]])
       })
+
+      test('a drag with a single move event keeps the model', async () => {
+        const wrapper = mountSplitter()
+
+        startPan(wrapper)
+        endPan(wrapper)
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+        startPan(wrapper)
+        movePan(wrapper)
+        endPan(wrapper)
+        await wrapper.setProps({ modelValue: 60 })
+
+        startPan(wrapper)
+        endPan(wrapper)
+        expect(wrapper.emitted('update:modelValue')).toStrictEqual([[30]])
+      })
     })
   })
 
