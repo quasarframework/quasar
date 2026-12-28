@@ -114,7 +114,7 @@ export default /*#__PURE__*/ createComponent({
           }, 230)
         } else {
           node.style.transform = 'translate(0,0)'
-          emitSlide(pan.showing, 0, true)
+          if (pan.showing !== void 0) emitSlide(pan.showing, 0, true)
         }
 
         return
@@ -136,6 +136,8 @@ export default /*#__PURE__*/ createComponent({
         (slots.bottom === void 0 && evt.direction === 'up')
       ) {
         node.style.transform = 'translate(0,0)'
+        // a release here must not trigger the slot it was pulled to before
+        pan.scale = 0
         return
       }
 
