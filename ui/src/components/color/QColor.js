@@ -424,14 +424,7 @@ export default /*#__PURE__*/ createComponent({
       if (change) emit('change', value)
     }
 
-    function parseModel(v) {
-      const alpha =
-        forceAlpha.value !== void 0
-          ? forceAlpha.value
-          : props.formatModel === 'auto'
-            ? null
-            : props.formatModel.includes('a')
-
+    function parseModel(v, alpha = forceAlpha.value) {
       if (
         typeof v !== 'string' ||
         v.length === 0 ||
@@ -695,11 +688,12 @@ export default /*#__PURE__*/ createComponent({
     function onPalettePick(color) {
       if (!editable.value) return
 
-      const def = parseModel(color)
-      const rgb = { r: def.r, g: def.g, b: def.b, a: def.a }
+      // no forced alpha here, so that a color without one can be told apart
+      const def = parseModel(color, false)
+      const rgb = { r: def.r, g: def.g, b: def.b, a: void 0 }
 
-      if (rgb.a === void 0) {
-        rgb.a = model.value.a
+      if (forceAlpha.value !== false) {
+        rgb.a = def.a ?? model.value.a ?? (forceAlpha.value ? 100 : void 0)
       }
 
       model.value.h = def.h

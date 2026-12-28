@@ -44,6 +44,8 @@ You can also pick the default view, like in example below, where we also specify
 
 <DocExample title="Custom default view" file="CustomDefaultView" />
 
+In the palette view, picking a color without an alpha channel keeps the alpha of the current model. The exception is `format-model` set to `hex` or `rgb`, where the result never has an alpha.
+
 ### Custom palette
 
 <DocExample title="Custom palette" file="CustomPalette" />

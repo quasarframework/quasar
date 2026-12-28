@@ -240,6 +240,66 @@ describe('[QColor API]', () => {
         expect(getHeaderTabLabels(wrapper)).toStrictEqual(['HEXA', 'RGBA'])
       })
 
+      test.each([
+        ['hex', '#ff0000', '#0000ff80', '#0000ff'],
+        ['hex', '#ff000080', '#00ff00', '#00ff00'],
+        ['rgb', 'rgb(255,0,0)', 'rgba(0,0,255,0.5)', 'rgb(0,0,255)']
+      ])(
+        'value "%s" drops the alpha on a palette pick (%s, %s)',
+        async (formatModel, modelValue, color, expected) => {
+          const wrapper = mountColor({
+            formatModel,
+            defaultView: 'palette',
+            modelValue,
+            palette: [color]
+          })
+
+          await pickFirstPaletteColor(wrapper)
+
+          expect(wrapper.emitted('update:modelValue')).toStrictEqual([
+            [expected]
+          ])
+        }
+      )
+
+      test.each([
+        // a color without alpha keeps the one of the model
+        ['auto', '#ff000080', '#00ff00', '#00ff0080'],
+        ['hexa', '#ff000080', '#00ff00', '#00ff0080'],
+        ['hexa', '#00000000', '#00ff00', '#00ff0000'],
+        ['rgba', 'rgba(255,0,0,0.5)', '#00ff00', 'rgba(0,255,0,0.5)'],
+        // a color with alpha brings its own
+        ['auto', '#ff0000', '#0000ff40', '#0000ff40'],
+        ['hexa', '#ff000080', '#0000ff40', '#0000ff40']
+      ])(
+        'value "%s" keeps the alpha on a palette pick (%s, %s)',
+        async (formatModel, modelValue, color, expected) => {
+          const wrapper = mountColor({
+            formatModel,
+            defaultView: 'palette',
+            modelValue,
+            palette: [color]
+          })
+
+          await pickFirstPaletteColor(wrapper)
+
+          expect(wrapper.emitted('update:modelValue')).toStrictEqual([
+            [expected]
+          ])
+        }
+      )
+
+      test('switching to "hexa" makes a palette pick opaque', async () => {
+        const wrapper = mountColor({ defaultView: 'palette' })
+
+        await wrapper.setProps({ formatModel: 'hexa' })
+        await pickFirstPaletteColor(wrapper)
+
+        expect(wrapper.emitted('update:modelValue')).toStrictEqual([
+          ['#ffccccff']
+        ])
+      })
+
       test('only accepts the documented values', () => {
         const { validator, default: defaultValue } = QColor.props.formatModel
 
