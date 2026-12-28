@@ -113,6 +113,9 @@ export default /*#__PURE__*/ createComponent({
           (props.horizontal ? 1 : $q.lang.rtl ? -1 : 1) *
           (props.unit === '%' ? (size === 0 ? 0 : 100 / size) : 1)
 
+        // the final event can follow right after this one
+        __normalized = props.modelValue
+
         rootRef.value.classList.add('q-splitter--active')
         return
       }
