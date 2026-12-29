@@ -515,66 +515,55 @@ export default /*#__PURE__*/ createComponent({
           }
 
           let noTick = rec.noTickBase,
-            tickable = getGatedTickableRef(key).value,
+            // "leaf-filtered" leaves the nodes hidden by the filter alone
+            tickable =
+              getGatedTickableRef(key).value &&
+              (!rec.leafFilteredTicking || isNodeVisible(key)),
             ticked =
               rec.strictTicking || !rec.isParent ? tickedFlags.has(key) : false,
+            // nothing left to tick: like "ticked", but the nodes underneath
+            // that cannot be ticked do not count
+            complete = ticked,
             indeterminate,
             indeterminateNextState
 
           if (rec.isParent) {
             const childAggs = rec.childKeys.map(k => getTickAggRef(k).value)
-            const matches = filterMatches.value
-            const visible = matches === null || matches.visible.has(key)
 
             if (
-              matches !== null &&
-              matches.own.has(key) &&
               noTick !== true &&
-              rec.disabled !== true &&
-              tickable &&
-              rec.leafFilteredTicking &&
-              rec.childKeys.every(
-                (k, i) =>
-                  !matches.visible.has(k) ||
-                  childAggs[i].noTick === true ||
-                  !childAggs[i].tickable
-              )
+              !rec.strictTicking &&
+              childAggs.every(a => a.noTick)
             ) {
-              tickable = false
+              noTick = true
             }
 
-            if (visible) {
-              if (
-                noTick !== true &&
-                !rec.strictTicking &&
-                childAggs.every(a => a.noTick)
-              ) {
-                noTick = true
+            if (rec.leafTicking) {
+              // the ones that a click on this node can change
+              const tickableAggs = childAggs.filter(
+                a => a.tickable && a.noTick !== true
+              )
+
+              ticked = false
+              complete = tickableAggs.every(a => a.complete)
+              indeterminate = childAggs.some(a => a.indeterminate === true)
+              tickable &&= tickableAggs.length !== 0
+
+              if (!indeterminate) {
+                const sel = childAggs.reduce(
+                  (localAcc, a) => (a.ticked ? localAcc + 1 : localAcc),
+                  0
+                )
+
+                if (sel === childAggs.length) {
+                  ticked = true
+                } else if (sel > 0) {
+                  indeterminate = true
+                }
               }
 
-              if (rec.leafTicking) {
-                ticked = false
-                indeterminate = childAggs.some(a => a.indeterminate === true)
-                tickable &&= childAggs.some(a => a.tickable)
-
-                if (!indeterminate) {
-                  const sel = childAggs.reduce(
-                    (localAcc, a) => (a.ticked ? localAcc + 1 : localAcc),
-                    0
-                  )
-
-                  if (sel === childAggs.length) {
-                    ticked = true
-                  } else if (sel > 0) {
-                    indeterminate = true
-                  }
-                }
-
-                if (indeterminate) {
-                  indeterminateNextState = childAggs.every(
-                    a => !a.tickable || !a.ticked
-                  )
-                }
+              if (indeterminate) {
+                indeterminateNextState = tickableAggs.every(a => !a.complete)
               }
             }
           }
@@ -584,6 +573,7 @@ export default /*#__PURE__*/ createComponent({
             prev.noTick === noTick &&
             prev.tickable === tickable &&
             prev.ticked === ticked &&
+            prev.complete === complete &&
             prev.indeterminate === indeterminate &&
             prev.indeterminateNextState === indeterminateNextState
           ) {
@@ -594,6 +584,7 @@ export default /*#__PURE__*/ createComponent({
             noTick,
             tickable,
             ticked,
+            complete,
             indeterminate,
             indeterminateNextState
           }
