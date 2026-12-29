@@ -1888,22 +1888,19 @@ describe('[QTree API]', () => {
         'onUpdate:ticked': () => {}
       })
 
-      const getState = () =>
-        getHeader(wrapper, 'Food').attributes('aria-checked')
-
       expect(getLabels(wrapper)).toStrictEqual(['Food'])
-      expect(getState()).toBe('true')
+      expect(wrapper.vm.getTickState('food')).toBe(true)
 
       await wrapper.setProps({ ticked: ['apple'] })
 
-      expect(getState()).toBe('mixed')
+      expect(wrapper.vm.getTickState('food')).toBe(null)
       expect(
         wrapper.vm.getIndeterminateNodes().map(node => node.id)
       ).toStrictEqual(['food', 'fruits'])
 
       await wrapper.setProps({ ticked: [] })
 
-      expect(getState()).toBe('false')
+      expect(wrapper.vm.getTickState('food')).toBe(false)
     })
 
     test('toggles a parent regardless of the untickable nodes further down', async () => {
@@ -1926,6 +1923,27 @@ describe('[QTree API]', () => {
       expect(wrapper.props('ticked')).toStrictEqual([])
     })
 
+    test('toggles a parent through a child without a tickbox', async () => {
+      const nodes = getNestedNodes()
+      nodes[0].children[0].noTick = true
+      nodes[0].children.push({ id: 'bread', label: 'Bread', disabled: true })
+
+      const wrapper = mountTree({
+        nodes,
+        tickStrategy: 'leaf',
+        ticked: [],
+        'onUpdate:ticked': ticked => wrapper.setProps({ ticked })
+      })
+
+      const tickbox = getHeader(wrapper, 'Food').get('.q-tree__tickbox')
+
+      await tickbox.trigger('click')
+      expect(wrapper.props('ticked')).toStrictEqual(['apple', 'banana'])
+
+      await tickbox.trigger('click')
+      expect(wrapper.props('ticked')).toStrictEqual([])
+    })
+
     test('toggles the visible nodes of a leaf-filtered parent with a hidden one ticked', async () => {
       const wrapper = mountTree({
         tickStrategy: 'leaf-filtered',
@@ -1941,6 +1959,21 @@ describe('[QTree API]', () => {
 
       await tickbox.trigger('click')
       expect(wrapper.props('ticked')).toStrictEqual(['apple'])
+    })
+
+    test('disables a leaf-filtered parent with no visible node to tick', () => {
+      const nodes = getNodes()
+      nodes[0].children[1].disabled = true
+
+      const wrapper = mountTree({
+        nodes,
+        tickStrategy: 'leaf-filtered',
+        filter: 'banana'
+      })
+
+      expect(wrapper.getComponent({ name: 'QCheckbox' }).props('disable')).toBe(
+        true
+      )
     })
 
     test('locks the subtree of an untickable parent in leaf mode', () => {

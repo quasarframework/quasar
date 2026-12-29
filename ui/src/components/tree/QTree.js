@@ -521,9 +521,10 @@ export default /*#__PURE__*/ createComponent({
               (!rec.leafFilteredTicking || isNodeVisible(key)),
             ticked =
               rec.strictTicking || !rec.isParent ? tickedFlags.has(key) : false,
-            // nothing left to tick: like "ticked", but the nodes underneath
-            // that cannot be ticked do not count
-            complete = ticked,
+            // whether all that a click on the parent can tick in here is
+            // ticked; undefined when there is nothing that it can tick
+            complete =
+              !rec.isParent && tickable && noTick !== true ? ticked : void 0,
             indeterminate,
             indeterminateNextState
 
@@ -540,14 +541,16 @@ export default /*#__PURE__*/ createComponent({
 
             if (rec.leafTicking) {
               // the ones that a click on this node can change
-              const tickableAggs = childAggs.filter(
-                a => a.tickable && a.noTick !== true
-              )
+              const tickableAggs = childAggs.filter(a => a.complete !== void 0)
 
               ticked = false
-              complete = tickableAggs.every(a => a.complete)
               indeterminate = childAggs.some(a => a.indeterminate === true)
-              tickable &&= tickableAggs.length !== 0
+
+              if (tickableAggs.length === 0) {
+                tickable = false
+              } else {
+                complete = tickableAggs.every(a => a.complete)
+              }
 
               if (!indeterminate) {
                 const sel = childAggs.reduce(
