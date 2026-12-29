@@ -348,7 +348,7 @@ export const api = axios.create({
 })
 ```
 
-The boot file can then expose the shared instance as `this.$api` for components using the Options API.
+Replace the [earlier Axios boot file](#axios) with the version below. It exposes the shared instance as `this.$api` for components using the Options API.
 
 ```js src/boot/axios.js
 import { defineBoot } from '#q-app'
