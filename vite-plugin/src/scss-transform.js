@@ -174,47 +174,57 @@ const varRefRegex = /\$([\w-]+)/g
 const loadRuleRegex = /@(?:use|forward)\s/
 
 /**
- * Comments and strings are matched as a whole, so that nothing
- * within them counts as a delimiter (or as a rule).
+ * Comments, strings and unquoted URLs are matched as a whole, so that
+ * nothing within them counts as a delimiter (or as a rule).
  */
 const loadRuleTokensRegex =
-  /\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|@(?:use|forward)\s|[();\n]/g
+  /\burl\([^()"'\n]*\)|\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|@(?:use|forward)\s|[();\n]/gi
+
+/** Matches up to the next line, when only comments are left on this one */
+const lineWithoutCodeRegex = /(?:[^\S\n]|\/\*[\s\S]*?\*\/|\/\/.*)*(\n|$)/y
 
 /**
  * The injected @import must come after all @use/@forward rules, which can
  * span multiple lines ("@use 'lib' with (...)" with a variable per line).
- * Returns the start of the line following the last one, or an index past
- * the end of the content when there is no such line.
+ * Returns the start of the line following the last one (or the end of the
+ * rule when other code shares its line), or an index past the end of the
+ * content when nothing follows.
  */
 function getInjectionIndex(content, isIndented) {
   if (!loadRuleRegex.test(content)) return 0
 
+  // outside of parentheses, a newline is all it takes
+  // to end a statement in the indented syntax
+  const ruleEnd = isIndented ? '\n' : ';'
+
   let insertAt = 0
   let depth = 0
   let isInRule = false
-  let isRuleComplete = false
 
   for (const { 0: token, index } of content.matchAll(loadRuleTokensRegex)) {
     if (token.startsWith('@')) {
       insertAt = content.length + 1
       depth = 0
       isInRule = true
-      // outside of parentheses, a newline is all it takes
-      // to end a statement in the indented syntax
-      isRuleComplete = isIndented
     } else if (!isInRule) {
       continue
     } else if (token === '(') {
       depth++
     } else if (token === ')') {
       depth--
-    } else if (depth === 0) {
-      if (token === ';') {
-        isRuleComplete = true
-      } else if (token === '\n' && isRuleComplete) {
+    } else if (depth === 0 && token === ruleEnd) {
+      isInRule = false
+
+      if (isIndented) {
         insertAt = index + 1
-        isInRule = false
+        continue
       }
+
+      lineWithoutCodeRegex.lastIndex = index + 1
+      const match = lineWithoutCodeRegex.exec(content)
+
+      if (match === null) insertAt = index + 1
+      else if (match[1] === '\n') insertAt = lineWithoutCodeRegex.lastIndex
     }
   }
 
