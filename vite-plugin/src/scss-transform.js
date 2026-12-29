@@ -178,7 +178,7 @@ const loadRuleRegex = /@(?:use|forward)\s/
  * nothing within them counts as a delimiter (or as a rule).
  */
 const loadRuleTokensRegex =
-  /\burl\([^()"'\n]*\)|\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|@(?:use|forward)\s|[();\n]/gi
+  /(?<![\w.-])url\([^()"'\n]*\)|\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\(?:\r\n|[\s\S])|[^"\\\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\n])*'|@(?:use|forward)\s|[();\n]/gi
 
 /** Matches up to the next line, when only comments are left on this one */
 const lineWithoutCodeRegex = /(?:[^\S\n]|\/\*[\s\S]*?\*\/|\/\/.*)*(\n|$)/y

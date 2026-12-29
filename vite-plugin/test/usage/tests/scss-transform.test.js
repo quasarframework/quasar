@@ -95,6 +95,18 @@ describe('scss transform', () => {
       "@use 'lib' with (\n  $asset: url(https://example.com/a)\n);\n"
     ],
     [
+      'a function name ending in "url"',
+      "@use 'lib' with ($asset: asset-url(foo /* ) */));\n"
+    ],
+    [
+      'an escaped newline within a string',
+      "@use 'lib' with ($quote: 'a\\\n);');\n"
+    ],
+    [
+      'an escaped CRLF within a string',
+      "@use 'lib' with ($quote: 'a\\\r\n);');\n"
+    ],
+    [
       'comments after the rule',
       "@use 'lib' with ($black: #222); /* one\n  two */ // three\n"
     ],
