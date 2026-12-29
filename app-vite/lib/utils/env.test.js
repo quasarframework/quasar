@@ -93,6 +93,7 @@ describe('[env.js]', () => {
           'QVAL_INT=42',
           'QVAL_FLOAT=-3.14',
           'QVAL_EXP=1e5',
+          'QVAL_OVERFLOW=519e4984',
           'QVAL_LEADING_ZERO=0123',
           'QVAL_EMPTY=',
           ''
@@ -113,6 +114,7 @@ describe('[env.js]', () => {
         'import.meta.env.QVAL_INT': '42',
         'import.meta.env.QVAL_FLOAT': '-3.14',
         'import.meta.env.QVAL_EXP': '1e5',
+        'import.meta.env.QVAL_OVERFLOW': '"519e4984"',
         // not a JS numeric literal, so it stays a string
         'import.meta.env.QVAL_LEADING_ZERO': '"0123"',
         'import.meta.env.QVAL_EMPTY': '""'
