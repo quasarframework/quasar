@@ -75,6 +75,58 @@ describe('scss transform', () => {
     ).toBe(true)
   })
 
+  test.each([
+    [
+      'a multi-line configuration',
+      "@use 'lib' with (\n  $black: #222,\n  $radius: 4px\n);\n"
+    ],
+    ['"with" on its own line', "@use 'lib'\n  with ($black: #222);\n"],
+    [
+      'nested parentheses',
+      "@use 'lib' with (\n  $sizes: (\n    'sm': 1px\n  ),\n  $black: #222\n);\n"
+    ],
+    [
+      'comments and strings holding delimiters',
+      "@use 'lib' with (\n  // don't stop here );\n  /* nor here ); */\n  $quote: ');'\n);\n"
+    ],
+    ['a multi-line @forward', "@forward 'lib' show\n  $black,\n  $radius;\n"]
+  ])('scss: injects after the whole statement for %s', (_, statement) => {
+    const transform = makeTransform('scss', '/nope/vars.sass')
+    const rule = '.foo { color: $primary; }\n'
+    const { code } = transform(statement + rule, 'test.scss')
+
+    expect(code).toBe(
+      `${statement}@import '/nope/vars.sass', ${quasarImport};${rule}`
+    )
+  })
+
+  test('sass: injects after the whole multi-line @use statement', () => {
+    const transform = makeTransform('sass', '/nope/vars.sass')
+    const statement = "@use 'lib' with (\n  $black: #222\n)\n"
+    const rule = '.foo\n  color: $primary\n'
+    const { code, map } = transform(statement + rule, 'test.sass')
+
+    expect(code).toBe(
+      `${statement}@import '/nope/vars.sass', ${quasarImport}\n${rule}`
+    )
+    // the injected line (4th) is the only unmapped one
+    expect(map.mappings).toBe('AAAA;AACA;AACA;;AACA;AACA;AACA')
+  })
+
+  test('ignores @use mentions within comments and strings', () => {
+    const transform = makeTransform('scss', '/nope/vars.sass')
+    const statement = "@use 'sass:math';\n"
+    const rules =
+      "// the @use above doesn't need a namespace\n" +
+      '.foo { color: $primary; }\n' +
+      '.bar { content: "@use "; }\n'
+    const { code } = transform(statement + rules, 'test.scss')
+
+    expect(code).toBe(
+      `${statement}@import '/nope/vars.sass', ${quasarImport};${rules}`
+    )
+  })
+
   test('skips injection when content cannot use variables', () => {
     const transform = makeTransform('scss', true)
     expect(transform('.foo {\n  color: red;\n}\n', 'test.scss')).toBe(null)

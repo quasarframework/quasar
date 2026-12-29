@@ -171,6 +171,56 @@ export function createVariablesManager(sassVariables) {
 const contentLoadsFilesRegex = /@(?:import|use|forward)\s+(?!['"]sass:)/
 const varRefRegex = /\$([\w-]+)/g
 
+const loadRuleRegex = /@(?:use|forward)\s/
+
+/**
+ * Comments and strings are matched as a whole, so that nothing
+ * within them counts as a delimiter (or as a rule).
+ */
+const loadRuleTokensRegex =
+  /\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|@(?:use|forward)\s|[();\n]/g
+
+/**
+ * The injected @import must come after all @use/@forward rules, which can
+ * span multiple lines ("@use 'lib' with (...)" with a variable per line).
+ * Returns the start of the line following the last one, or an index past
+ * the end of the content when there is no such line.
+ */
+function getInjectionIndex(content, isIndented) {
+  if (!loadRuleRegex.test(content)) return 0
+
+  let insertAt = 0
+  let depth = 0
+  let isInRule = false
+  let isRuleComplete = false
+
+  for (const { 0: token, index } of content.matchAll(loadRuleTokensRegex)) {
+    if (token.startsWith('@')) {
+      insertAt = content.length + 1
+      depth = 0
+      isInRule = true
+      // outside of parentheses, a newline is all it takes
+      // to end a statement in the indented syntax
+      isRuleComplete = isIndented
+    } else if (!isInRule) {
+      continue
+    } else if (token === '(') {
+      depth++
+    } else if (token === ')') {
+      depth--
+    } else if (depth === 0) {
+      if (token === ';') {
+        isRuleComplete = true
+      } else if (token === '\n' && isRuleComplete) {
+        insertAt = index + 1
+        isInRule = false
+      }
+    }
+  }
+
+  return insertAt
+}
+
 /**
  * A source map that only shifts lines: identity mappings around
  * `insertCount` unmapped lines at `insertLine`.
@@ -271,22 +321,11 @@ export function createScssTransform(fileExtension, sassVariables, manager) {
       if (targetedPrefix !== null) prefix = targetedPrefix
     }
 
-    const useIndex = Math.max(
-      content.lastIndexOf('@use '),
-      content.lastIndexOf('@forward ')
-    )
-
-    let insertAt = 0
-
-    if (useIndex !== -1) {
-      const newLineIndex = content.indexOf('\n', useIndex)
-      insertAt = newLineIndex !== -1 ? newLineIndex + 1 : content.length + 1
-    }
-
+    const insertAt = getInjectionIndex(content, isIndented)
     const insertedLines = isIndented ? 1 : 0
 
     if (insertAt > content.length) {
-      // single-line content ending in @use/@forward without a newline
+      // content ending in @use/@forward without a newline
       return {
         code: content + '\n' + prefix,
         map: null
