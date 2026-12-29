@@ -252,8 +252,13 @@ export function blend(fgColor, bgColor) {
     g2 = rgb2.g / 255,
     b2 = rgb2.b / 255,
     a2 = rgb2.a !== void 0 ? rgb2.a / 100 : 1,
-    a = a1 + a2 * (1 - a1),
-    r = Math.round(((r1 * a1 + r2 * a2 * (1 - a1)) / a) * 255),
+    a = a1 + a2 * (1 - a1)
+
+  if (a === 0) {
+    return typeof fgColor === 'string' ? '#00000000' : { r: 0, g: 0, b: 0, a: 0 }
+  }
+
+  const r = Math.round(((r1 * a1 + r2 * a2 * (1 - a1)) / a) * 255),
     g = Math.round(((g1 * a1 + g2 * a2 * (1 - a1)) / a) * 255),
     b = Math.round(((b1 * a1 + b2 * a2 * (1 - a1)) / a) * 255)
 

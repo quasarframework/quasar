@@ -346,6 +346,13 @@ describe('[colors API]', () => {
     })
 
     describe('[(function)blend]', () => {
+      test('returns transparent black when both colors are transparent', () => {
+        const red = { r: 255, g: 0, b: 0, a: 0 }
+        const blue = { r: 0, g: 0, b: 255, a: 0 }
+        expect(colors.blend(red, blue)).toStrictEqual({ r: 0, g: 0, b: 0, a: 0 })
+        expect(colors.blend('#ff000000', '#0000ff00')).toBe('#00000000')
+      })
+
       test.each([
         ['black', 'white', '#000000', '#ffffff', '#000000ff'],
         ['white', 'black', '#ffffff', '#000000', '#ffffffff'],
