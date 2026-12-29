@@ -171,6 +171,71 @@ export function createVariablesManager(sassVariables) {
 const contentLoadsFilesRegex = /@(?:import|use|forward)\s+(?!['"]sass:)/
 const varRefRegex = /\$([\w-]+)/g
 
+const loadRuleRegex = /@(?:use|forward)\s/
+
+/**
+ * Comments, strings and unquoted URLs are matched as a whole, so that
+ * nothing within them counts as a delimiter (or as a rule).
+ */
+const loadRuleTokensRegex =
+  /(?<![\w.-])url\([^()"'\n]*\)|\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\(?:\r\n|[\s\S])|[^"\\\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\n])*'|@(?:use|forward)\s|[();\n]/gi
+
+/**
+ * Matches up to the next line, when only comments are left on this one.
+ * A block comment can only match up to its first end, otherwise a run
+ * of them followed by code would backtrack exponentially.
+ */
+const lineWithoutCodeRegex =
+  /(?:[^\S\n]|\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/|\/\/[^\n]*)*(\n|$)/y
+
+/**
+ * The injected @import must come after all @use/@forward rules, which can
+ * span multiple lines ("@use 'lib' with (...)" with a variable per line).
+ * Returns the start of the line following the last one (or the end of the
+ * rule when other code shares its line), or an index past the end of the
+ * content when nothing follows.
+ */
+function getInjectionIndex(content, isIndented) {
+  if (!loadRuleRegex.test(content)) return 0
+
+  // outside of parentheses, a newline is all it takes
+  // to end a statement in the indented syntax
+  const ruleEnd = isIndented ? '\n' : ';'
+
+  let insertAt = 0
+  let depth = 0
+  let isInRule = false
+
+  for (const { 0: token, index } of content.matchAll(loadRuleTokensRegex)) {
+    if (token.startsWith('@')) {
+      insertAt = content.length + 1
+      depth = 0
+      isInRule = true
+    } else if (!isInRule) {
+      continue
+    } else if (token === '(') {
+      depth++
+    } else if (token === ')') {
+      depth--
+    } else if (depth === 0 && token === ruleEnd) {
+      isInRule = false
+
+      if (isIndented) {
+        insertAt = index + 1
+        continue
+      }
+
+      lineWithoutCodeRegex.lastIndex = index + 1
+      const match = lineWithoutCodeRegex.exec(content)
+
+      if (match === null) insertAt = index + 1
+      else if (match[1] === '\n') insertAt = lineWithoutCodeRegex.lastIndex
+    }
+  }
+
+  return insertAt
+}
+
 /**
  * A source map that only shifts lines: identity mappings around
  * `insertCount` unmapped lines at `insertLine`.
@@ -271,22 +336,11 @@ export function createScssTransform(fileExtension, sassVariables, manager) {
       if (targetedPrefix !== null) prefix = targetedPrefix
     }
 
-    const useIndex = Math.max(
-      content.lastIndexOf('@use '),
-      content.lastIndexOf('@forward ')
-    )
-
-    let insertAt = 0
-
-    if (useIndex !== -1) {
-      const newLineIndex = content.indexOf('\n', useIndex)
-      insertAt = newLineIndex !== -1 ? newLineIndex + 1 : content.length + 1
-    }
-
+    const insertAt = getInjectionIndex(content, isIndented)
     const insertedLines = isIndented ? 1 : 0
 
     if (insertAt > content.length) {
-      // single-line content ending in @use/@forward without a newline
+      // content ending in @use/@forward without a newline
       return {
         code: content + '\n' + prefix,
         map: null

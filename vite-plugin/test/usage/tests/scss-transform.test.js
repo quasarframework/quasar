@@ -75,6 +75,102 @@ describe('scss transform', () => {
     ).toBe(true)
   })
 
+  test.each([
+    [
+      'a multi-line configuration',
+      "@use 'lib' with (\n  $black: #222,\n  $radius: 4px\n);\n"
+    ],
+    ['"with" on its own line', "@use 'lib'\n  with ($black: #222);\n"],
+    [
+      'nested parentheses',
+      "@use 'lib' with (\n  $sizes: (\n    'sm': 1px\n  ),\n  $black: #222\n);\n"
+    ],
+    [
+      'comments and strings holding delimiters',
+      "@use 'lib' with (\n  // don't stop here );\n  /* nor here ); */\n  $quote: ');'\n);\n"
+    ],
+    ['a multi-line @forward', "@forward 'lib' show\n  $black,\n  $radius;\n"],
+    [
+      'an unquoted url',
+      "@use 'lib' with (\n  $asset: url(https://example.com/a)\n);\n"
+    ],
+    [
+      'a function name ending in "url"',
+      "@use 'lib' with ($asset: asset-url(foo /* ) */));\n"
+    ],
+    [
+      'an escaped newline within a string',
+      "@use 'lib' with ($quote: 'a\\\n);');\n"
+    ],
+    [
+      'an escaped CRLF within a string',
+      "@use 'lib' with ($quote: 'a\\\r\n);');\n"
+    ],
+    [
+      'comments after the rule',
+      "@use 'lib' with ($black: #222); /* one\n  two */ // three\n"
+    ],
+    ['code on the same line', "@use 'sass:math';"],
+    ['two rules on the same line', "@use 'sass:math'; @use 'sass:map';\n"]
+  ])('scss: injects after the whole statement for %s', (_, statement) => {
+    const transform = makeTransform('scss', '/nope/vars.sass')
+    const rule = '.foo { color: $primary; }\n'
+    const { code } = transform(statement + rule, 'test.scss')
+
+    expect(code).toBe(
+      `${statement}@import '/nope/vars.sass', ${quasarImport};${rule}`
+    )
+  })
+
+  test('sass: injects after the whole multi-line @use statement', () => {
+    const transform = makeTransform('sass', '/nope/vars.sass')
+    const statement = "@use 'lib' with (\n  $black: #222\n)\n"
+    const rule = '.foo\n  color: $primary\n'
+    const { code, map } = transform(statement + rule, 'test.sass')
+
+    expect(code).toBe(
+      `${statement}@import '/nope/vars.sass', ${quasarImport}\n${rule}`
+    )
+    // the injected line (4th) is the only unmapped one
+    expect(map.mappings).toBe('AAAA;AACA;AACA;;AACA;AACA;AACA')
+  })
+
+  test('sass: injects after a @use statement with an unquoted url', () => {
+    const transform = makeTransform('sass', '/nope/vars.sass')
+    const statement = "@use 'lib' with ($asset: url(https://example.com/a))\n"
+    const rule = '.foo\n  color: $primary\n'
+
+    expect(transform(statement + rule, 'test.sass').code).toBe(
+      `${statement}@import '/nope/vars.sass', ${quasarImport}\n${rule}`
+    )
+  })
+
+  test('handles many comments between a @use rule and code quickly', () => {
+    const transform = makeTransform('scss', '/nope/vars.sass')
+    const rest = '/*x*/'.repeat(30) + '.foo { color: $primary; }\n'
+    const start = performance.now()
+    const { code } = transform("@use 'sass:math';" + rest, 'test.scss')
+
+    expect(performance.now() - start).toBeLessThan(1000)
+    expect(code).toBe(
+      `@use 'sass:math';@import '/nope/vars.sass', ${quasarImport};${rest}`
+    )
+  })
+
+  test('ignores @use mentions within comments and strings', () => {
+    const transform = makeTransform('scss', '/nope/vars.sass')
+    const statement = "@use 'sass:math';\n"
+    const rules =
+      "// the @use above doesn't need a namespace\n" +
+      '.foo { color: $primary; }\n' +
+      '.bar { content: "@use "; }\n'
+    const { code } = transform(statement + rules, 'test.scss')
+
+    expect(code).toBe(
+      `${statement}@import '/nope/vars.sass', ${quasarImport};${rules}`
+    )
+  })
+
   test('skips injection when content cannot use variables', () => {
     const transform = makeTransform('scss', true)
     expect(transform('.foo {\n  color: red;\n}\n', 'test.scss')).toBe(null)
