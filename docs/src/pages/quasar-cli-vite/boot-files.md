@@ -94,7 +94,7 @@ Boot files fulfill one special purpose: they run code **before** the App's Vue r
 - You want to add something to the Vue app globalProperties for convenient access - An example would be to conveniently use `this.$axios` (for Options API) inside your Vue files instead of importing Axios in each such file.
 - You want to interfere with the router - An example would be to use `router.beforeEach` for authentication
 - You want to interfere with Pinia
-- Configure aspects of libraries - An example would be to create an instance of Axios with a base URL; you can then inject it into Vue prototype and/or export it (so you can import the instance from anywhere else in your app)
+- You want to expose a configured Axios instance to Vue components through `app.config.globalProperties`.
 
 ### Example of unneeded usage of boot files
 
@@ -140,7 +140,7 @@ export default defineBoot(({/* app, router, store */}) => {
 You can now add content to that file depending on the intended use of your boot file.
 
 > Do not forget that your default export needs to be a function.
-> However, you can have as many named exports as you want, should the boot file expose something for later usage. In this case, you can import any of these named exports anywhere in your app.
+> Boot files can also have named exports. If you need the same data at startup in other modules, see [Accessing data from boot files](#accessing-data-from-boot-files).
 
 The last step is to tell Quasar to use your new boot file. For this to happen you need to add the file in the `/quasar.config` one:
 
@@ -299,8 +299,6 @@ export default defineBoot(({ app }) => {
   // ^ ^ ^ this will allow you to use this.$api (for Vue Options API form)
   //       so you can easily perform requests against your app's API
 })
-
-export { axios, api }
 ```
 
 ### vue-i18n
@@ -338,40 +336,33 @@ export default defineBoot(({ router, store }) => {
 
 ## Accessing data from boot files
 
-Sometimes you want to access data that you configure in your boot file in files where you don't have access to the root Vue instance.
+Quasar loads boot files with dynamic `import()`. If you also import a boot file statically from `App.vue`, Vite can report `INEFFECTIVE_DYNAMIC_IMPORT` because it can't split the boot file into a separate chunk.
 
-Fortunately, because boot files are just normal JavaScript files you can add as many named exports to your boot file as you want.
+To share an Axios instance across your app, create it once in `src/api.js`.
 
-Let's take the example of Axios. Sometimes you want to access your Axios instance inside your JavaScript files, but you cannot access the root Vue instance. To solve this you can export the Axios instance in your boot file and import it elsewhere.
-
-Consider the following boot file for axios:
-
-```js axios boot file (src/boot/axios.js)
-import { defineBoot } from '#q-app/wrapper'
+```js src/api.js
 import axios from 'axios'
 
-// We create our own axios instance and set a custom base URL.
-// Note that if we wouldn't set any config here we do not need
-// a named export, as we could just `import axios from 'axios'`
-const api = axios.create({
+export const api = axios.create({
   baseURL: 'https://api.example.com'
 })
+```
 
-// for use inside Vue files through this.$axios and this.$api
-// (only in Vue Options API form)
+Replace the [earlier Axios boot file](#axios) with the version below. It exposes the shared instance as `this.$api` for components using the Options API.
+
+```js src/boot/axios.js
+import { defineBoot } from '#q-app'
+import axios from 'axios'
+import { api } from '@/api'
+
 export default defineBoot(({ app }) => {
   app.config.globalProperties.$axios = axios
   app.config.globalProperties.$api = api
 })
-
-// Here we define a named export
-// that we can later use inside .js files:
-export { axios, api }
 ```
 
-In any JavaScript file, you'll be able to import the axios instance like this.
+Other modules, including `App.vue`, can import the same instance without accessing the Vue app.
 
 ```js
-// we import one of the named exports from /src/boot/axios.js
-import { api } from '@/boot/axios'
+import { api } from '@/api'
 ```
