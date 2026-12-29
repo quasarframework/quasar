@@ -180,8 +180,13 @@ const loadRuleRegex = /@(?:use|forward)\s/
 const loadRuleTokensRegex =
   /(?<![\w.-])url\([^()"'\n]*\)|\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\(?:\r\n|[\s\S])|[^"\\\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\n])*'|@(?:use|forward)\s|[();\n]/gi
 
-/** Matches up to the next line, when only comments are left on this one */
-const lineWithoutCodeRegex = /(?:[^\S\n]|\/\*[\s\S]*?\*\/|\/\/.*)*(\n|$)/y
+/**
+ * Matches up to the next line, when only comments are left on this one.
+ * A block comment can only match up to its first end, otherwise a run
+ * of them followed by code would backtrack exponentially.
+ */
+const lineWithoutCodeRegex =
+  /(?:[^\S\n]|\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/|\/\/[^\n]*)*(\n|$)/y
 
 /**
  * The injected @import must come after all @use/@forward rules, which can

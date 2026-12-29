@@ -145,6 +145,18 @@ describe('scss transform', () => {
     )
   })
 
+  test('handles many comments between a @use rule and code quickly', () => {
+    const transform = makeTransform('scss', '/nope/vars.sass')
+    const rest = '/*x*/'.repeat(30) + '.foo { color: $primary; }\n'
+    const start = performance.now()
+    const { code } = transform("@use 'sass:math';" + rest, 'test.scss')
+
+    expect(performance.now() - start).toBeLessThan(1000)
+    expect(code).toBe(
+      `@use 'sass:math';@import '/nope/vars.sass', ${quasarImport};${rest}`
+    )
+  })
+
   test('ignores @use mentions within comments and strings', () => {
     const transform = makeTransform('scss', '/nope/vars.sass')
     const statement = "@use 'sass:math';\n"
