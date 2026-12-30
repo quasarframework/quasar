@@ -101,6 +101,23 @@ describe('[types-generator.js] generateTypes()', () => {
     expect(existsSync(join(appDir, '.quasar/pinia.d.ts'))).toBe(false)
   })
 
+  test('keeps build IDs typed as strings through defineEnv', async () => {
+    const appDir = makeApp(
+      'export default () => ({ build: { defineEnv: { BUILD: import.meta.env.QTEST_SHA } } })'
+    )
+    writeFileSync(
+      join(appDir, '.env'),
+      'QTEST_SHA=519e4984\nQCLI_SERIAL=9007199254740993\nQTEST_RATE=1e5\n'
+    )
+
+    await generate(appDir)
+
+    const declarations = readGenerated(appDir, 'quasar.d.ts')
+    expect(declarations).toContain('readonly BUILD: string;')
+    expect(declarations).toContain('readonly QCLI_SERIAL: string;')
+    expect(declarations).toContain('readonly QTEST_RATE?: number;')
+  })
+
   test('flags installed modes and the store', async () => {
     const appDir = makeApp()
 
