@@ -36,10 +36,10 @@ export default {
     firstDayOfWeek: 0, // 0-6, 0 - Sunday, 1 Monday, ...
     format24h: true,
     pluralDay: 'dias',
-    prevMonth: 'Mês passado',
-    nextMonth: 'Mês que vem',
-    prevYear: 'Ano passado',
-    nextYear: 'Ano que vem',
+    prevMonth: 'Mês anterior',
+    nextMonth: 'Próximo mês',
+    prevYear: 'Ano anterior',
+    nextYear: 'Próximo ano',
     today: 'Hoje',
     prevRangeYears: range => `${range} anos anteriores`,
     nextRangeYears: range => `${range} anos seguintes`,
@@ -102,7 +102,7 @@ export default {
     italic: 'Itálico',
     strikethrough: 'Riscado',
     underline: 'Sublinhado',
-    unorderedList: 'Lista não-ordenada',
+    unorderedList: 'Lista não ordenada',
     orderedList: 'Lista ordenada',
     subscript: 'Subscrito',
     superscript: 'Sobrescrito',
@@ -118,7 +118,7 @@ export default {
     indent: 'Aumentar indentação',
     removeFormat: 'Remover formatação',
     formatting: 'Formatação',
-    fontSize: 'Tamanho de fonte',
+    fontSize: 'Tamanho da fonte',
     align: 'Alinhar',
     hr: 'Inserir divisória horizontal',
     undo: 'Desfazer',
@@ -139,7 +139,7 @@ export default {
     size6: 'Enorme',
     size7: 'Máximo',
     defaultFont: 'Fonte padrão',
-    viewSource: 'Exibir fonte'
+    viewSource: 'Exibir código-fonte'
   },
   tree: {
     noNodes: 'Sem nós disponíveis',

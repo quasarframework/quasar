@@ -4,6 +4,7 @@ import { nextTick } from 'vue'
 
 import langEn from '../../../lang/en-US.js'
 import langFa from '../../../lang/fa-IR.js'
+import langPtBR from '../../../lang/pt-BR.js'
 import Lang from '../../plugins/lang/Lang.js'
 import QDate from './QDate.js'
 
@@ -1242,6 +1243,23 @@ describe('[QDate API]', () => {
   })
 
   describe('[Accessibility]', () => {
+    test('pt-BR names the arrows after the shown month, not after today', () => {
+      Lang.set(langPtBR)
+      try {
+        const wrapper = mountDate()
+        const getLabel = name =>
+          getNavButton(wrapper, name).attributes('aria-label')
+
+        // "Mês passado" / "Mês que vem" are last/next month from today
+        expect(getLabel('prevMonth')).toBe('Mês anterior')
+        expect(getLabel('nextMonth')).toBe('Próximo mês')
+        expect(getLabel('prevYear')).toBe('Ano anterior')
+        expect(getLabel('nextYear')).toBe('Próximo ano')
+      } finally {
+        Lang.set(langEn)
+      }
+    })
+
     test('day buttons expose their full date and selection state', () => {
       const wrapper = mountDate()
 
