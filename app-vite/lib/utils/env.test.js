@@ -93,6 +93,8 @@ describe('[env.js]', () => {
           'QVAL_INT=42',
           'QVAL_FLOAT=-3.14',
           'QVAL_EXP=1e5',
+          'QVAL_POS_EXP=1.2E+3',
+          'QVAL_NEG_EXP=-3e-4',
           'QVAL_LEADING_ZERO=0123',
           'QVAL_EMPTY=',
           ''
@@ -113,10 +115,36 @@ describe('[env.js]', () => {
         'import.meta.env.QVAL_INT': '42',
         'import.meta.env.QVAL_FLOAT': '-3.14',
         'import.meta.env.QVAL_EXP': '1e5',
+        'import.meta.env.QVAL_POS_EXP': '1.2E+3',
+        'import.meta.env.QVAL_NEG_EXP': '-3e-4',
         // not a JS numeric literal, so it stays a string
         'import.meta.env.QVAL_LEADING_ZERO': '"0123"',
         'import.meta.env.QVAL_EMPTY': '""'
       })
+    })
+
+    test.each([
+      '519e4984',
+      '-1e999',
+      '1e-999',
+      '51e00012',
+      '12345678901234567890',
+      '9007199254740993',
+      '1.10',
+      '0.1234567890123456789'
+    ])('preserves %s as text across config, client and backend', value => {
+      const { ctx } = createApp({ dotEnvContent: `QCLI_BUILD_ID=${value}\n` })
+      const options = { ctx, envCfg: {}, useSnapshot: false }
+      const { envDefineList } = getQuasarConfEnv(options)
+      const { clientEnvDefineList, backendEnvDefineList } = getAppEnv(options)
+
+      for (const defines of [
+        envDefineList,
+        clientEnvDefineList,
+        backendEnvDefineList
+      ]) {
+        expect(JSON.parse(defines['import.meta.env.QCLI_BUILD_ID'])).toBe(value)
+      }
     })
 
     test('expands variable references from env files and process.env', () => {

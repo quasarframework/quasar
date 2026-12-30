@@ -305,6 +305,10 @@ Quasar CLI automatically infers and maintains the type for process.env (terminal
 | [1,2,3]       | string        | `"[1,2,3]"`    |
 | {some:'obj'}  | string        | `"{some:obj}"` |
 
+For terminal variables and dotenv files, the CLI infers a number only if JavaScript can write it back in the same form. For example, `42` and `-3.14` are numbers, but `1.10` and `9007199254740993` stay strings. This preserves trailing zeros and prevents rounding of large IDs.
+
+Scientific notation is checked against JavaScript's normalized exponential form, ignoring the case of `e` and an optional `+`. For example, `1e5` and `1.2E+3` are numbers. Values such as `51e00012`, `519e4984` and `1e-999` stay strings, so a build ID cannot turn into infinity or zero.
+
 Here is an example with the input/config and output (your code):
 
 ```tabs Input/config

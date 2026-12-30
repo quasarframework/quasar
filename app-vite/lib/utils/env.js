@@ -309,7 +309,18 @@ function getStrDefineValue(value) {
   if (asIsList.includes(value)) return value
 
   const trimmed = value.trim()
-  return numericLiteralRE.test(trimmed) ? trimmed : JSON.stringify(value)
+  if (numericLiteralRE.test(trimmed)) {
+    const number = Number(trimmed)
+    // Only infer a number if its digits survive a round trip. Compare
+    // scientific notation in its own form so 1e5 still means a number.
+    const literal = /e/i.test(trimmed)
+      ? number.toExponential().replace('e+', 'e')
+      : String(number)
+
+    if (literal === trimmed.replace(/e\+?/i, 'e')) return trimmed
+  }
+
+  return JSON.stringify(value)
 }
 
 function parseEnvDefineList(env, regex) {
