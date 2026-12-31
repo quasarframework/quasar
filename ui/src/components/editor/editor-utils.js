@@ -137,7 +137,7 @@ function getDropdown(eVm, btn, tabAttrs) {
     const noIcons = btn.list === 'no-icons'
 
     Items = btn.options.map(localBtn => {
-      const disable = localBtn.disable ? localBtn.disable(eVm) : false
+      const disable = isBtnDisabled(eVm, localBtn)
       const active =
         localBtn.type === void 0
           ? eVm.caret.is(localBtn.cmd, localBtn.param)

@@ -1,9 +1,10 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { computed, defineComponent, getCurrentInstance, h, ref } from 'vue'
 
 import QBtn from '../btn/QBtn.js'
 import QBtnDropdown from '../btn-dropdown/QBtnDropdown.js'
+import QItem from '../item/QItem.js'
 import {
   dropdownContentClass,
   getFonts,
@@ -301,6 +302,32 @@ describe('[editorUtils API]', () => {
           noWrap: true
         })
       })
+
+      test.each([
+        ['a boolean', true, true],
+        ['a resolver', () => true, true],
+        ['nothing at all', void 0, false]
+      ])(
+        'disables a dropdown option through %s',
+        async (_, disable, expected) => {
+          mountUtil(getToolbar, {
+            buttons: [
+              [
+                {
+                  type: 'dropdown',
+                  label: 'Style',
+                  options: [{ ...boldBtn, disable }]
+                }
+              ]
+            ]
+          })
+
+          wrapper.findComponent(QBtnDropdown).vm.show()
+          await flushPromises()
+
+          expect(wrapper.findComponent(QItem).props('disable')).toBe(expected)
+        }
+      )
 
       test('narrows the toolbar down to the source toggle while viewing source', () => {
         mountUtil(getToolbar, {
