@@ -392,6 +392,8 @@ You can also customize a particular column. The syntax for this slot is `body-ce
 </template>
 ```
 
+If a slot contains another table, call `scrollTo(index)` on the QTable you want to scroll. The index starts at zero on the current page and excludes rows in nested tables.
+
 ## Header slots
 
 The example below shows how you can use a slot to customize the entire header row:

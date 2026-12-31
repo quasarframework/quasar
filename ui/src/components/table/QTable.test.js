@@ -3085,6 +3085,57 @@ describe('[QTable API]', () => {
         expect(wrapper.emitted('virtualScroll')[1][0].index).toBe(0)
       })
 
+      test.each(['top', 'body-cell-name'])(
+        'scrolls its own rows when the %s slot contains a table',
+        async slot => {
+          const innerTable = () =>
+            h(QTable, {
+              rows: getRows(),
+              columns: defaultColumns,
+              hideBottom: true,
+              style: 'height: 90px'
+            })
+          const wrapper = mountTable(
+            { hideBottom: true, pagination: { rowsPerPage: 0 } },
+            {
+              attrs: { style: 'height: 210px' },
+              slots: {
+                [slot]:
+                  slot === 'top'
+                    ? innerTable
+                    : ({ pageIndex, value }) =>
+                        h('td', pageIndex === 0 ? [innerTable()] : value)
+              }
+            }
+          )
+
+          const middle = wrapper.element.querySelector(
+            ':scope > .q-table__middle'
+          )
+          const row = middle.querySelector('table').tBodies[0].rows[2]
+          wrapper.vm.scrollTo(2)
+          await flushPromises()
+
+          expect(row.offsetTop).toBeGreaterThan(0)
+          expect(middle.scrollTop).toBe(row.offsetTop)
+          expect(wrapper.emitted('virtualScroll')[0][0].index).toBe(2)
+        }
+      )
+
+      test('ignores tables inside grid items', () => {
+        const wrapper = mountTable(
+          { grid: true },
+          {
+            slots: {
+              item: () => h('table', [h('tbody', [h('tr', [h('td')])])])
+            }
+          }
+        )
+
+        expect(wrapper.vm.scrollTo(0)).toBeUndefined()
+        expect(wrapper.emitted('virtualScroll')).toBeUndefined()
+      })
+
       test('reports the rendered row range', async () => {
         const getLastRenderedIndex = wrapper =>
           wrapper.findAll('tbody tr').length - 1

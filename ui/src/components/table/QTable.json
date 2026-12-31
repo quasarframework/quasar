@@ -2504,7 +2504,7 @@
     },
 
     "scrollTo": {
-      "desc": "Scroll the table to the row with the specified index in page (0 based)",
+      "desc": "Scroll to a row on the current page (0 based), ignoring rows in nested tables",
       "params": {
         "index": {
           "type": ["Number", "String"],
