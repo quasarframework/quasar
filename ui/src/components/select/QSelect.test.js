@@ -1705,6 +1705,48 @@ describe('[QSelect API]', () => {
 
         expect(boolWrapper.get('input').element.value).toBe('false')
       })
+
+      test('cancels the mouse release only when the press focuses the input', async () => {
+        const wrapper = mountSelect({
+          modelValue: 'b',
+          useInput: true,
+          fillInput: true
+        })
+        await flushPromises()
+
+        const el = wrapper.get('input').element
+        const isPrevented = (type, button = 0) =>
+          !el.dispatchEvent(
+            new MouseEvent(type, { bubbles: true, cancelable: true, button })
+          )
+
+        expect(isPrevented('mousedown')).toBe(false)
+        el.focus()
+        expect(el.value.slice(el.selectionStart, el.selectionEnd)).toBe('b')
+        // its default action drops the selection in WebKit
+        // (native behavior, so synthetic events cannot show it)
+        expect(isPrevented('mouseup')).toBe(true)
+
+        // already focused, so the click must be able to place the caret
+        expect(isPrevented('mousedown')).toBe(false)
+        expect(isPrevented('mouseup')).toBe(false)
+
+        // a middle click pastes on Linux, as the default action of its release
+        el.blur()
+        expect(isPrevented('mousedown', 1)).toBe(false)
+        el.focus()
+        expect(isPrevented('mouseup', 1)).toBe(false)
+
+        // the app cancelled the press, so it brought no focus
+        el.blur()
+        expect(isPrevented('mousedown')).toBe(false)
+        expect(isPrevented('mouseup')).toBe(false)
+
+        // the first press got released outside, then a middle one ends here
+        expect(isPrevented('mousedown')).toBe(false)
+        el.focus()
+        expect(isPrevented('mouseup', 1)).toBe(false)
+      })
     })
 
     describe('[(prop)new-value-mode]', () => {
