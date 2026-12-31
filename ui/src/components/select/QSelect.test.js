@@ -1736,6 +1736,16 @@ describe('[QSelect API]', () => {
         expect(isPrevented('mousedown', 1)).toBe(false)
         el.focus()
         expect(isPrevented('mouseup', 1)).toBe(false)
+
+        // the app cancelled the press, so it brought no focus
+        el.blur()
+        expect(isPrevented('mousedown')).toBe(false)
+        expect(isPrevented('mouseup')).toBe(false)
+
+        // the first press got released outside, then a middle one ends here
+        expect(isPrevented('mousedown')).toBe(false)
+        el.focus()
+        expect(isPrevented('mouseup', 1)).toBe(false)
       })
     })
 

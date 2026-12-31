@@ -219,8 +219,8 @@ export default /*#__PURE__*/ createComponent({
       // user navigated or hovered to
       optionIndexFromModel = false,
       filterId = null,
-      // whether the last mousedown was a primary one that focuses the input
-      focusedByPress = false,
+      // whether the input had no focus at the last mousedown
+      blurredOnPress = false,
       defaultInputValue,
       transitionShowComputed,
       searchBuffer,
@@ -513,13 +513,15 @@ export default /*#__PURE__*/ createComponent({
         onKeypress: onTargetKeypress,
         onFocus: selectInputText,
         onMousedown(e) {
-          focusedByPress = e.button === 0 && !e.target.matches(':focus')
+          blurredOnPress = !e.target.matches(':focus')
         },
         onMouseup(e) {
           // when a press brings the focus, the default action of its release
           // makes WebKit replace the selection made on focus with a caret
-          if (focusedByPress) prevent(e)
-          focusedByPress = false
+          if (blurredOnPress && e.button === 0 && e.target.matches(':focus')) {
+            prevent(e)
+          }
+          blurredOnPress = false
         },
         onClick(e) {
           if (hasDialog) stop(e)
