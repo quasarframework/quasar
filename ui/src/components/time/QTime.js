@@ -884,7 +884,15 @@ export default /*#__PURE__*/ createComponent({
         hourInSelection.value !== null &&
         !hourInSelection.value(innerModel.value.hour)
       ) {
-        innerModel.value = __splitDate()
+        // clear the time, but keep the date and the timezone
+        const { year, month, day, timezoneOffset } = innerModel.value
+        innerModel.value = {
+          ...__splitDate(),
+          year,
+          month,
+          day,
+          timezoneOffset
+        }
         goToViewWhenHasModel('hour')
         return
       }
