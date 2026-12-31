@@ -511,6 +511,63 @@ describe('[QTime API]', () => {
           propVal.map(String)
         )
       })
+
+      test.each([
+        ['YYYY-MM-DD HH:mm', '2026-01-10 09:30', '2026-01-10 14:00'],
+        [
+          'YYYY-MM-DDTHH:mmZ',
+          '2026-01-10T09:30+05:45',
+          '2026-01-10T14:00+05:45'
+        ]
+      ])(
+        'keeps the date when a disallowed hour clears the time (%s)',
+        async (mask, modelValue, expected) => {
+          const wrapper = mountTime({
+            modelValue,
+            mask,
+            format24h: false,
+            hourOptions: [9, 10, 14, 15]
+          })
+
+          // 21:30 is not allowed, so the time gets cleared
+          await getAmPmLinks(wrapper)[1].trigger('click')
+
+          expect(getHourLink(wrapper).text()).toBe('--')
+          expect(getMinuteLink(wrapper).text()).toBe('--')
+          expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+          // the first allowed PM hour, then minute 0
+          await pressArrowRight(getHourLink(wrapper))
+          await pressArrowRight(getMinuteLink(wrapper))
+
+          const [value, details] = wrapper.emitted('update:modelValue')[0]
+
+          expect(value).toBe(expected)
+          expect(details).toMatchObject({ year: 2026, month: 1, day: 10 })
+        }
+      )
+
+      test('follows the model again after a disallowed hour cleared the time', async () => {
+        const wrapper = mountTime({
+          modelValue: '2026-01-10 09:30',
+          mask: 'YYYY-MM-DD HH:mm',
+          format24h: false,
+          hourOptions: [9, 10, 14, 15]
+        })
+
+        await getAmPmLinks(wrapper)[1].trigger('click')
+
+        expect(getHourLink(wrapper).text()).toBe('--')
+
+        // same moment, another format
+        await wrapper.setProps({
+          mask: 'DD/MM/YYYY HH:mm',
+          modelValue: '10/01/2026 09:30'
+        })
+
+        expect(getHourLink(wrapper).text()).toBe('9')
+        expect(getMinuteLink(wrapper).text()).toBe('30')
+      })
     })
 
     describe('[(prop)minute-options]', () => {
