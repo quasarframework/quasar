@@ -495,14 +495,15 @@ export default /*#__PURE__*/ createComponent({
       // sanitize the same way as the virtual scroll branch does
       // (a NaN would make an invalid selector below, which throws)
       toIndex = Math.max(0, Number.parseInt(toIndex, 10) || 0)
-      const rowEl = rootRef.value.querySelector(
-        `tbody tr:nth-of-type(${toIndex + 1})`
+      // A slot can contain another table with its own scroll area and rows.
+      const scrollTarget = rootRef.value.querySelector(
+        ':scope > .q-table__middle.scroll'
+      )
+      const rowEl = scrollTarget?.querySelector(
+        `:scope > table > tbody > tr:nth-of-type(${toIndex + 1})`
       )
 
-      if (rowEl !== null) {
-        const scrollTarget = rootRef.value.querySelector(
-          '.q-table__middle.scroll'
-        )
+      if (rowEl) {
         // the passthrough prop declaration has no default (so that the
         // virtual scroll branch can detect a missing value), hence the fallback
         const offsetTop =
