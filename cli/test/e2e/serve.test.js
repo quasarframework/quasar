@@ -37,6 +37,7 @@ const specialCharsDir = join(workDir, 'proxy#1 dir')
 const specialCharsProxyFile = join(specialCharsDir, 'proxy-config.mjs')
 
 mkdirSync(join(distDir, 'sub'), { recursive: true })
+mkdirSync(join(distDir, 'docs'))
 mkdirSync(specialCharsDir)
 writeFileSync(
   join(distDir, 'index.html'),
@@ -47,6 +48,10 @@ writeFileSync(
   '<html><body>CUSTOM-PAGE</body></html>'
 )
 writeFileSync(join(distDir, 'sub/file.txt'), 'SUB-FILE')
+writeFileSync(
+  join(distDir, 'docs/index.html'),
+  '<html><body>DOCS-PAGE</body></html>'
+)
 writeFileSync(
   proxyFile,
   'export default ({ app }) => {\n' +
@@ -125,6 +130,25 @@ describe('[e2e] serve', () => {
       // non-html requests don't get the fallback
       const missing = await fetch(`${url}/missing.txt`)
       expect(missing.status).toBe(404)
+    })
+  })
+
+  test('falls back to the index for a route named like a folder', async () => {
+    await withServer(serveArgs(['--history']), async ({ url }) => {
+      for (const path of ['/sub', '/sub/']) {
+        const spaRoute = await fetch(url + path, {
+          headers: { accept: 'text/html' }
+        })
+        expect(spaRoute.status).toBe(200)
+        expect(await spaRoute.text()).toContain('INDEX-PAGE')
+      }
+
+      // a folder with an index file of its own still serves that one
+      const folderIndex = await fetch(`${url}/docs/`, {
+        headers: { accept: 'text/html' }
+      })
+      expect(folderIndex.status).toBe(200)
+      expect(await folderIndex.text()).toContain('DOCS-PAGE')
     })
   })
 
