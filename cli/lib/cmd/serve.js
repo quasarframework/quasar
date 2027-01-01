@@ -73,7 +73,7 @@ if (argv.help) {
   process.exit(0)
 }
 
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -157,8 +157,14 @@ if (argv.history) {
       return await next()
     }
 
-    const requestedFile = resolve('.' + c.req.path)
-    if (existsSync(requestedFile)) {
+    const requestedPath = resolve('.' + c.req.path)
+    if (
+      existsSync(requestedPath) &&
+      // a folder only has something to serve when it holds an index file;
+      // otherwise it is a route that shares its name ("/assets", "/icons")
+      (!statSync(requestedPath).isDirectory() ||
+        existsSync(join(requestedPath, argv.index)))
+    ) {
       return await next()
     }
 
