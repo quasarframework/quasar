@@ -19,9 +19,11 @@ import langFa from 'quasar/lang/fa-IR'
 const locale = {
   ...langFa.date,
   formatNumber: langFa.formatNumber,
-  // Custom names reach the header too: overriding `monthsShort`
-  // (or `persian.monthsShort` for the Jalali names) here changes
-  // the header title, not only the navigation and month grid.
+  // Custom Jalali names reach the header too: on the Persian calendar
+  // the `persian` block wins over the root keys, so override
+  // `persian.monthsShort` (keeping its other fields) to change the
+  // header title and month grid; the navigation label reads
+  // `persian.months`.
 }
 
 const date = ref('1397/08/12')
