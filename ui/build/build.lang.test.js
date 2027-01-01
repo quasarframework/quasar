@@ -12,12 +12,14 @@ describe('language-pack string validation', () => {
   test('calls date.headerTitle with its documented arguments', () => {
     let receivedDate
     let receivedModel
+    let receivedLocale
 
     validateStringValues('test.js', {
       date: {
-        headerTitle(date, model) {
+        headerTitle(date, model, locale) {
           receivedDate = date
           receivedModel = model
+          receivedLocale = locale
           return `${model.year}-${model.month}-${model.day}`
         }
       }
@@ -25,6 +27,10 @@ describe('language-pack string validation', () => {
 
     expect(receivedDate).toBeInstanceOf(Date)
     expect(receivedModel).toEqual({ year: 2000, month: 1, day: 1 })
+    // QDate passes the resolved locale so a pack can read custom
+    // day/month names from it
+    expect(receivedLocale.days).toHaveLength(7)
+    expect(receivedLocale.monthsShort).toHaveLength(12)
   })
 
   test('rejects a formatter that throws', () => {
@@ -77,6 +83,19 @@ describe('language-pack date.persian block', () => {
       validate({ monthsShort: enUS.date.months.with(0, '') })
     ).toThrow(
       'en-US.js: date.persian.monthsShort[0] must be a non-empty string'
+    )
+  })
+
+  test('rejects sparse month lists with holes instead of names', () => {
+    const sparse = []
+    sparse.length = 12
+    sparse[0] = 'Farvardin'
+
+    expect(() => validate({ months: sparse })).toThrow(
+      'en-US.js: date.persian.months[1] must be a non-empty string'
+    )
+    expect(() => validate({ monthsShort: sparse })).toThrow(
+      'en-US.js: date.persian.monthsShort[1] must be a non-empty string'
     )
   })
 

@@ -89,7 +89,16 @@ const stringProbes = {
 }
 
 const headerTitleProbes = [
-  [new Date(2000, 0, 1), { year: 2000, month: 1, day: 1 }]
+  [
+    new Date(2000, 0, 1),
+    { year: 2000, month: 1, day: 1 },
+    // the resolved locale QDate passes; a pack may read its
+    // day/month names from it instead of closing over its own
+    {
+      days: Array.from({ length: 7 }, () => 'Day'),
+      monthsShort: Array.from({ length: 12 }, () => 'Month')
+    }
+  ]
 ]
 
 const pathProbes = {
@@ -166,11 +175,14 @@ export function validateStringValues(file, value, path = '') {
 function validateStringArray(file, path, value) {
   if (!Array.isArray(value)) return
 
-  value.forEach((entry, index) => {
+  // index loop, not forEach: a sparse array of the right length
+  // (holes where names should be) must fail too
+  for (let index = 0; index < value.length; index++) {
+    const entry = value[index]
     if (typeof entry !== 'string' || entry.length === 0) {
       throw new Error(`${file}: ${path}[${index}] must be a non-empty string`)
     }
-  })
+  }
 }
 
 // Hard failures: anything here means a language pack no longer matches the

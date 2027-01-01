@@ -42,7 +42,7 @@
         },
         "monthsShort": {
           "type": "Array",
-          "desc": "List of short month names (MMM), starting with January",
+          "desc": "List of short month names (MMM), starting with January; also used in the QDate header",
           "examples": ["['Ian', 'Feb', 'Mar', '...']"]
         },
         "persian": {
@@ -56,10 +56,35 @@
             },
             "monthsShort": {
               "type": "Array",
-              "desc": "List of short Jalali month names, starting with Farvardin",
+              "desc": "List of short Jalali month names, starting with Farvardin; also used in the QDate header on the Persian calendar",
               "examples": ["['Far', 'Ord', 'Kho', '...']"]
             }
           }
+        },
+        "headerTitle": {
+          "type": "Function",
+          "desc": "QDate only: builds the header title from (date, model, locale), where locale is the resolved locale (language pack merged with this prop and the persian block) so custom days/monthsShort names can be shown in the header; the third argument is optional for direct callers",
+          "params": {
+            "date": {
+              "type": "Object",
+              "desc": "The date being displayed, as a Date object"
+            },
+            "model": {
+              "type": "Object",
+              "desc": "The displayed year, month and day ({ year, month, day })"
+            },
+            "locale": {
+              "type": "Object",
+              "desc": "The resolved locale (language pack merged with the locale prop and the persian block); read days/monthsShort from it so custom names show in the header"
+            }
+          },
+          "returns": {
+            "type": "String",
+            "desc": "The header title"
+          },
+          "examples": [
+            "(date, model, locale) => locale.monthsShort[model.month - 1]"
+          ]
         }
       },
       "category": "model"

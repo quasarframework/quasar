@@ -109,7 +109,14 @@ type QuasarLanguageMonthTuple = [
 
 type QuasarLanguageDateHeaderTitle = (
   date: Date,
-  model: { year: number; month: number; day: number }
+  model: { year: number; month: number; day: number },
+  // the resolved locale (pack merged with the locale prop and the
+  // calendar block); read day/month names from it so custom names
+  // show in the header too. Optional: direct callers may omit it
+  locale?: {
+    days: QuasarLanguageDayTuple;
+    monthsShort: QuasarLanguageMonthTuple;
+  }
 ) => string;
 
 export interface QuasarLanguage {

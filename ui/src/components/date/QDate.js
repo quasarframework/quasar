@@ -345,7 +345,7 @@ export default /*#__PURE__*/ createComponent({
       if (Number.isNaN(date.valueOf())) return lineStr
 
       if (innerLocale.value.headerTitle !== void 0) {
-        return innerLocale.value.headerTitle(date, model)
+        return innerLocale.value.headerTitle(date, model, innerLocale.value)
       }
 
       return (

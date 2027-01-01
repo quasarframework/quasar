@@ -126,6 +126,8 @@ If, for some reason, you need to use a custom ad-hoc locale rather than the curr
 
 <DocExample title="Custom ad-hoc locale" file="CustomLocale" overflow />
 
+Custom day and month names reach the month grid, and the navigation label reads `months`. They reach the header only when the `headerTitle` in use reads them: QDate calls `headerTitle(date, model, locale)` with the resolved locale as a third argument — the language pack merged with the `locale` prop (and with the `persian` block on the Persian calendar) — so a custom `headerTitle` can read `locale.days` / `locale.monthsShort` and show the custom names in the header. A pack `headerTitle` that ignores the locale argument (such as the French one) keeps its own names in the header.
+
 ### Coloring
 
 <DocExample title="Coloring" file="Color" overflow />
@@ -196,7 +198,7 @@ You have to set `calendar` to `persian` to use this feature.
 > [!TIP]
 > You can couple this with a Quasar [language pack](/options/quasar-language-packs) such as Persian (Farsi, `fa-IR`) to have the QDate strings translated too, for the full experience.
 
-The month names of a language pack (and of the `locale` prop) are the Gregorian ones. A pack or a custom locale can carry the Jalali names in an optional `persian` block (`{ months, monthsShort }`, v2.37+), which is applied only when `calendar` is `persian`, as the `fa` and `fa-IR` packs do.
+The month names of a language pack (and of the `locale` prop) are the Gregorian ones. A pack or a custom locale can carry the Jalali names in an optional `persian` block (`{ months, monthsShort }`, v2.37+), which is applied only when `calendar` is `persian`, as the `fa` and `fa-IR` packs do. On the Persian calendar the `persian` block wins over the top-level keys, so custom Jalali names go in `persian.monthsShort` for the header and month grid, while the navigation label reads `persian.months`.
 
 > [!NOTE]
 > When using the persian calendar, the mask for QDate is forced to `YYYY/MM/DD`.
