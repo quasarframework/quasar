@@ -976,6 +976,32 @@ describe('[QDate API]', () => {
         })
         expect(wrapper.emitted('rangeEnd')).toHaveLength(1)
       })
+
+      test.each([
+        ['next', '2026/01', false],
+        ['previous', '2026/12', true]
+      ])(
+        'ignores a day of the leaving month that the shorter %s month does not have',
+        async (_, defaultYearMonth, descending) => {
+          const wrapper = mount(QDate, {
+            props: { modelValue: null, range: true, defaultYearMonth },
+            global: { stubs: { transition: false } }
+          })
+          const leavingDay = getDayBtn(wrapper, 31)
+
+          await clickDay(wrapper, 10)
+          wrapper.vm.offsetCalendar('month', descending)
+          // the month changes in a nextTick, then it renders
+          await nextTick()
+          await nextTick()
+
+          expect(wrapper.findAll('.q-date__calendar-days')).toHaveLength(2)
+          expect(leavingDay.element.isConnected).toBe(true)
+
+          await expect(leavingDay.trigger('mouseover')).resolves.toBeUndefined()
+          await expect(leavingDay.trigger('focus')).resolves.toBeUndefined()
+        }
+      )
     })
 
     describe('[(prop)emit-immediately]', () => {

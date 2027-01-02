@@ -1828,7 +1828,8 @@ export default /*#__PURE__*/ createComponent({
     }
 
     function onDayMouseover(dayIndex) {
-      if (editRange.value !== null) {
+      // the month transitioning out can have more days than the displayed one
+      if (editRange.value !== null && dayIndex <= daysInMonth.value) {
         const final = { ...viewModel.value, day: dayIndex }
 
         Object.assign(editRange.value, {
