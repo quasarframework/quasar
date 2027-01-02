@@ -226,6 +226,74 @@ For existing Git repositories, simply add the heroku remote:
 heroku git:remote -a <heroku app name>
 ```
 
+## Deploying with Fly.io
+
+[Fly.io](https://fly.io) runs Docker images, so the application needs a `Dockerfile` that builds the SPA and serves it with nginx.
+
+[Install flyctl](https://docs.fly.io/flyctl/install), the Fly.io CLI, and log in:
+
+```bash
+fly auth login
+```
+
+Add `nginx.conf` at the project root. It falls back to `index.html` for history-mode routing and caches only the hashed assets:
+
+```nginx /nginx.conf
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+
+  location / {
+    add_header Cache-Control "no-cache";
+    try_files $uri $uri/ /index.html;
+  }
+
+  location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+  }
+}
+```
+
+Then add a `Dockerfile`. This one uses npm, so change the two `RUN` lines if you use another package manager:
+
+```text /Dockerfile
+FROM node:24-slim AS build
+WORKDIR /app
+COPY . .
+RUN npm ci
+RUN npm run build
+
+FROM nginx:alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/spa /usr/share/nginx/html
+EXPOSE 80
+```
+
+And a `.dockerignore`:
+
+```text /.dockerignore
+node_modules
+dist
+.quasar
+.git
+```
+
+Create the app and deploy it:
+
+```bash
+fly launch
+```
+
+This also writes a `fly.toml` file. Deploy later changes with:
+
+```bash
+fly deploy
+```
+
+The image build reads your `.env` files. Variables that start with `QCLI_` end up in the JavaScript that browsers download, so do not put secrets in them.
+
+If you change `build.distDir`, update the `COPY --from=build` line to match.
+
 ## Deploying with Surge
 
 [Surge](https://surge.sh/) is a popular tool to host and deploy static sites.
