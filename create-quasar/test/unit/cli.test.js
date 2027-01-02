@@ -238,6 +238,23 @@ describe('[bin/create-quasar.js]', () => {
     })
   })
 
+  test('accepts an absolute path as the project folder', async () => {
+    // the run is stopped by the non-empty target directory,
+    // before any actual scaffolding
+    const targetDir = join(workDir, 'absolute-target')
+    mkdirSync(targetDir, { recursive: true })
+    writeFileSync(join(targetDir, 'keep.txt'), 'keep')
+
+    const { code, stdout, stderr } = await runCli([
+      targetDir,
+      '--template',
+      'app',
+      '--defaults'
+    ])
+    expect(code).toBe(1)
+    expect(stdout + stderr).toContain('is not empty')
+  })
+
   test('refuses to scaffold with --defaults into a non-empty directory', async () => {
     const targetDir = join(workDir, 'non-empty-target')
     mkdirSync(targetDir, { recursive: true })

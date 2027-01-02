@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { resolve } from 'node:path'
 
 import utils from './utils.js'
 import { runningPackageManager } from './running-pm.js'
@@ -55,7 +55,7 @@ export async function createProjectFolder(scope) {
       const name = val.trim()
       // inject the "short" name
       scope.projectFolderName = name
-      return join(process.cwd(), name)
+      return resolve(name)
     }
   })
 
