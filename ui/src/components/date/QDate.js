@@ -477,7 +477,7 @@ export default /*#__PURE__*/ createComponent({
       if (minNav.value !== null && minNav.value.year >= viewModel.value.year) {
         data.year.prev = false
         if (
-          minNav.value.year === viewModel.value.year &&
+          minNav.value.year > viewModel.value.year ||
           minNav.value.month >= viewModel.value.month
         ) {
           data.month.prev = false
@@ -487,7 +487,7 @@ export default /*#__PURE__*/ createComponent({
       if (maxNav.value !== null && maxNav.value.year <= viewModel.value.year) {
         data.year.next = false
         if (
-          maxNav.value.year === viewModel.value.year &&
+          maxNav.value.year < viewModel.value.year ||
           maxNav.value.month <= viewModel.value.month
         ) {
           data.month.next = false

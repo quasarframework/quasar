@@ -819,6 +819,17 @@ describe('[QDate API]', () => {
         )
       })
 
+      test('blocks going further back when the view is below it', () => {
+        const wrapper = mountDate({ navigationMinYearMonth: '1996/01' })
+
+        expect(getNavButton(wrapper, 'prevMonth').classes()).toContain(
+          'disabled'
+        )
+        expect(getNavButton(wrapper, 'nextMonth').classes()).not.toContain(
+          'disabled'
+        )
+      })
+
       test('only accepts a year/month string', () => {
         const { validator } = QDate.props.navigationMinYearMonth
 
@@ -842,6 +853,17 @@ describe('[QDate API]', () => {
           'disabled'
         )
         expect(getNavButton(wrapper, 'nextYear').classes()).toContain(
+          'disabled'
+        )
+        expect(getNavButton(wrapper, 'prevMonth').classes()).not.toContain(
+          'disabled'
+        )
+      })
+
+      test('blocks going further ahead when the view is above it', () => {
+        const wrapper = mountDate({ navigationMaxYearMonth: '1994/12' })
+
+        expect(getNavButton(wrapper, 'nextMonth').classes()).toContain(
           'disabled'
         )
         expect(getNavButton(wrapper, 'prevMonth').classes()).not.toContain(
