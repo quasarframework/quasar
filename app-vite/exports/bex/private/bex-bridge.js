@@ -788,7 +788,8 @@ export class BexBridge {
     messageType,
     messageProps
   }) {
-    if (!Array.isArray(payload)) {
+    // an empty array has no chunks for the receiving end to wait for
+    if (!Array.isArray(payload) || payload.length === 0) {
       return this.#sendPacket({
         id,
         from: this.portName,

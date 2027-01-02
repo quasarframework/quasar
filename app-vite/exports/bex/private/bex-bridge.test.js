@@ -198,6 +198,25 @@ describe('BexBridge', () => {
     ).resolves.toBe('hi from content')
   })
 
+  test('delivers arrays, including empty ones, both ways', async () => {
+    const { BexBridge } = await createEnv()
+
+    const background = new BexBridge({ type: 'background' })
+    const content = new BexBridge({ type: 'content', name: 'my-script' })
+
+    background.on('echo', ({ payload }) => payload)
+    await content.connectToBackground()
+
+    for (const payload of [[1, 2, 3], []]) {
+      const response = content.send({
+        event: 'echo',
+        to: 'background',
+        payload
+      })
+      await expect(response).resolves.toStrictEqual(payload)
+    }
+  })
+
   test('background restart revives previously connected clients', async () => {
     const { chromeMock, BexBridge } = await createEnv()
 
