@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { dirname, extname, join, resolve } from 'node:path'
+import { basename, dirname, extname, join, resolve } from 'node:path'
 import { execSync as exec } from 'node:child_process'
 import { sync as spawnSync } from 'cross-spawn'
 import { copySync, ensureDirSync, ensureFileSync } from 'fs-extra/esm'
@@ -401,9 +401,9 @@ const definitions = {
   },
 
   name: {
+    // the folder may be a path ("../my-app", "."), so take its own name
     default: projectFolderName =>
-      projectFolderName
-        .trim()
+      basename(resolve(projectFolderName.trim()))
         .toLowerCase()
         .replaceAll(/\s+/g, '-')
         .replace(/^[._]/, '')

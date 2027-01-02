@@ -7,7 +7,7 @@ import {
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import utils from '../../lib/utils.js'
@@ -63,6 +63,22 @@ describe('[utils.js]', () => {
 
       test('trims surrounding whitespace', () => {
         expect(utils.definitions.name.default('  my-app  ')).toBe('my-app')
+      })
+
+      test('uses only the name of the folder when given a path', () => {
+        for (const folder of [
+          '../my-app',
+          'apps/my-app/',
+          join(tmpdir(), 'my-app')
+        ]) {
+          expect(utils.definitions.name.default(folder)).toBe('my-app')
+        }
+      })
+
+      test('uses the name of the current folder for "."', () => {
+        expect(utils.definitions.name.default('.')).toBe(
+          utils.definitions.name.default(basename(process.cwd()))
+        )
       })
     })
 

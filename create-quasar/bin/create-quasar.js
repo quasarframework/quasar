@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { join } from 'node:path'
+import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 if (process.argv.includes('--version') || process.argv.includes('-v')) {
@@ -303,7 +303,7 @@ async function getArgv() {
     (scope.defaults && utils.definitions.projectFolder.default)
 
   if (dir) {
-    scope.projectFolder = join(process.cwd(), dir)
+    scope.projectFolder = resolve(dir)
     scope.projectFolderName = dir
 
     if (!scope.name) scope.name = utils.definitions.name.default(dir)
