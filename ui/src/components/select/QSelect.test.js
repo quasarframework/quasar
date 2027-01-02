@@ -4082,6 +4082,54 @@ describe('[QSelect API]', () => {
       expect(target.attributes('aria-expanded')).toBe('true')
     })
 
+    test.each([
+      ['PageUp', 33, null],
+      ['PageDown', 34, null],
+      ['PageUp', 33, 'b'],
+      ['PageDown', 34, 'b']
+    ])(
+      '%s with the menu closed does not arm a selection for Tab (value: %s)',
+      async (_, keyCode, modelValue) => {
+        const wrapper = mountSelect({ modelValue })
+        const target = wrapper.get('.q-select__focus-target')
+
+        await target.trigger('keydown', { keyCode })
+        await flushPromises()
+
+        // no hidden highlight for Tab to select (#18692)
+        expect(target.attributes('aria-expanded')).toBe('false')
+        expect(target.attributes('aria-activedescendant')).toBeUndefined()
+
+        await target.trigger('keydown', { keyCode: 9 })
+        await flushPromises()
+
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+      }
+    )
+
+    test('pages through the options with PageDown and PageUp while the menu is open', async () => {
+      const wrapper = mountSelect({ options: getOptions(100) })
+      const target = wrapper.get('.q-select__focus-target')
+      const activeIndex = () =>
+        Number(target.attributes('aria-activedescendant').split('_').at(-1))
+
+      await openPopup(wrapper)
+      expect(target.attributes('aria-activedescendant')).toBeUndefined()
+
+      await target.trigger('keydown', { keyCode: 34 })
+      await flushPromises()
+      await settleSlice()
+
+      const pagedIndex = activeIndex()
+      expect(pagedIndex).toBeGreaterThan(0)
+
+      await target.trigger('keydown', { keyCode: 33 })
+      await flushPromises()
+      await settleSlice()
+
+      expect(activeIndex()).toBeLessThan(pagedIndex)
+    })
+
     test('keeps keyboard option navigation working on mobile platforms', async () => {
       // hardware keyboards exist on mobile devices too (BT keyboards,
       // DPAD, desktop-mode webviews), so option focus must follow the

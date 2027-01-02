@@ -892,8 +892,11 @@ export default /*#__PURE__*/ createComponent({
         moveOptionSelection(e.keyCode === 36 ? 1 : -1, props.multiple)
       }
 
-      // pg up, pg down - 33, 34
+      // pg up, pg down - 33, 34 (only while the menu is open: changing
+      // optionIndex with it closed leaves a hidden highlight that Tab
+      // would then select, changing the value without showing the list)
       if (
+        menu.value &&
         (e.keyCode === 33 || e.keyCode === 34) &&
         virtualScrollSliceSizeComputed.value !== void 0
       ) {
